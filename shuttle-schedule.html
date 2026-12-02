@@ -13,6 +13,7 @@
   --bg:#EDF0F4; --surface:#FFFFFF; --ink:#1C2541; --muted:#687089; --line:#D6DBE3;
   --am:#D98E00; --am-soft:#FFF3D6; --pm:#5B5FC7; --pm-soft:#E8E8FA;
   --ok:#1F8A5B; --danger:#C8433A; --off:#AEB4C0; --on-c:#FFFFFF;
+  --sat:#2F6FD6; --sun:#C8433A; --leave-bg:#EEE7FB; --leave-ink:#5B3FA8;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
@@ -20,6 +21,7 @@
     --bg:#141A26; --surface:#1D2433; --ink:#E6E9F0; --muted:#9AA3B5; --line:#2E3747;
     --am:#F2B33D; --am-soft:#3A2F14; --pm:#8C8FF0; --pm-soft:#25264A;
     --ok:#4CC08A; --danger:#F07267; --off:#4A5263; --on-c:#141A26;
+    --sat:#7FAEFF; --sun:#F07267; --leave-bg:#2F2650; --leave-ink:#C9B8FF;
     color-scheme: dark;
   }
 }
@@ -41,14 +43,17 @@
 .range-table td.tap .plus{color:var(--off);font-size:18px;line-height:1}
 .mday .mg i.mt{background:transparent;color:var(--off)}
 .leave{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:0 0 16px;font-size:14px}
-.range-table tbody th small.lv{display:block;font-size:11px;font-weight:500;color:var(--danger)}
+.range-table tbody th small.lv{display:block;width:fit-content;margin-top:3px;font-size:11px;font-weight:700;color:var(--leave-ink);background:var(--leave-bg);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.range-table td.alloff{background:var(--bg);color:var(--off);text-align:center;font-size:13px;letter-spacing:.02em}
+.range-table td.alloff span{color:var(--muted);font-size:12px;margin-left:6px}
+.sat-c{color:var(--sat) !important} .sun-c{color:var(--sun) !important}
 .section.first{margin-top:24px}
 .mylist{list-style:none;margin:0;padding:0}
 .mylist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .mylist li:first-child{border-top:0;padding-top:0}
 .mylist .md{flex:none;width:64px;font-weight:700;font-size:15px;line-height:1.25}
 .mylist .md small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.mylist li.we .md{color:var(--danger)}
+.mylist li.sat .md{color:var(--sat)} .mylist li.sun .md{color:var(--sun)}
 .mylist .mi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .mylist .trip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mylist .trip b{font-variant-numeric:tabular-nums}
@@ -116,7 +121,7 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .range-table tbody tr:hover{background:var(--bg)}
 .range-table tbody th{text-align:left;padding-left:12px;white-space:nowrap}
 .range-table .dbtn{border:0;background:none;padding:0;font-weight:500}
-.range-table tr.we .dbtn{color:var(--danger)}
+.range-table tr.sat .dbtn{color:var(--sat)} .range-table tr.sun .dbtn{color:var(--sun)}
 .range-table tr.today th .dbtn::after{content:"오늘";font-size:11px;font-weight:700;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--ink);color:var(--surface)}
 .range-table td b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .range-table td b.zero{color:var(--off);font-weight:500}
@@ -129,10 +134,10 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .month-bar .lg-am{color:var(--am);font-weight:700} .month-bar .lg-pm{color:var(--pm);font-weight:700}
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .month .mh{text-align:center;font-size:13px;color:var(--muted);padding:4px 0}
-.month .mh.sun,.month .mh.sat{color:var(--danger)}
+.month .mh.sat{color:var(--sat)} .month .mh.sun{color:var(--sun)}
 .mday{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px;border-radius:10px;min-height:86px;text-align:left}
 .mday .dn{font-weight:700;font-size:14px}
-.mday.we .dn{color:var(--danger)}
+.mday.sat .dn{color:var(--sat)} .mday.sun .dn{color:var(--sun)}
 .mday.today{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .mday .mg{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:auto}
 .mday .mg i{font-style:normal;font-size:12px;text-align:center;border-radius:4px;padding:1px 0;font-variant-numeric:tabular-nums}
@@ -214,7 +219,7 @@ p.desc{font-size:13px;color:var(--muted);margin:0 0 14px}
 .dchip input{margin-top:3px;width:16px;height:16px;accent-color:var(--ink);flex:none}
 .dchip b{display:block;font-size:14px;font-weight:500}
 .dchip small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
-.dchip.we b{color:var(--danger)}
+.dchip.sat b{color:var(--sat)} .dchip.sun b{color:var(--sun)}
 .dchip:has(input:not(:checked)){opacity:.45}
 .dir-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -751,6 +756,7 @@ function rangeOf(){
   }
   return [state.date, state.date];
 }
+const weCls = w => w === 6 ? "sat" : w === 0 ? "sun" : "";
 const shortDate = s => { const d = parseYmd(s); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
 function renderDate(){
   const [a, b] = rangeOf();
@@ -813,8 +819,16 @@ function renderTwoWeeks(){
       }
       return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}">${drv}<b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
     }).join("");
-    rows.push(`<tr data-goto="${cur}" class="${cur === t0 ? "today" : ""} ${w === 0 || w === 6 ? "we" : ""}">
-      <th><button class="dbtn" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기">${d.getMonth()+1}/${d.getDate()} ${WEEK[w]}</button>${leaveNames(state.rDays[cur]) ? `<small class="lv">${esc(leaveNames(state.rDays[cur]))} 휴무</small>` : ""}</th>${cells}</tr>`);
+    /* 하루 4편 모두 미운행이면 한 칸으로 합침 (탑승자에게 취소할 신청이 남아 있으면 칸별로 표시) */
+    const offAll = SLOTS.every(s => !slotCfgFrom(state.rDays[cur], s.id).run);
+    const myLeft = isRider() && SLOTS.some(s => rangeCount(cur, s.id).mine && !isClosed(cur, s));
+    let rowCells = cells;
+    if (offAll && !myLeft){
+      const notes = [...new Set(SLOTS.map(s => slotCfgFrom(state.rDays[cur], s.id).note).filter(Boolean))];
+      rowCells = `<td class="alloff" colspan="${SLOTS.length}">미운행${notes.length ? `<span>${esc(notes.join(", "))}</span>` : ""}</td>`;
+    }
+    rows.push(`<tr data-goto="${cur}" class="${cur === t0 ? "today" : ""} ${weCls(w)}">
+      <th><button class="dbtn" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기">${d.getMonth()+1}/${d.getDate()} (${WEEK[w]})</button>${leaveNames(state.rDays[cur]) ? `<small class="lv">${esc(leaveNames(state.rDays[cur]))} 휴무</small>` : ""}</th>${rowCells}</tr>`);
   }
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
@@ -835,7 +849,7 @@ function renderMonth(){
       if (isRider()) return c.mine ? `<i class="${s.dir} my" title="${s.time} ${STOP_SHORT[c.mine.stop]}">${c.mine.stop === "terminal" ? "터" : "역"}</i>` : `<i class="mt">-</i>`;
       return `<i class="${s.dir} ${c.mine ? "my" : ""}" title="${s.time} ${c.n}명">${c.n}</i>`;
     }).join("");
-    days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${w === 0 || w === 6 ? "we" : ""}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span><span class="mg">${cells}</span></button>`);
+    days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${weCls(w)}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span><span class="mg">${cells}</span></button>`);
   }
   $("#board").innerHTML = `<div class="month-bar">
       <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; ${isRider() ? "터, 역은 내 신청 위치" : "숫자는 신청 인원"}, 취소선은 미운행</span>
@@ -934,7 +948,7 @@ function renderDates(key){
   const out = []; let cur = start, n = 0;
   while (cur <= end && n < MAX_RANGE_DAYS){
     const d = parseYmd(cur);
-    out.push(`<label class="dchip ${d.getDay()===0||d.getDay()===6 ? "we" : ""}"><input type="checkbox" value="${cur}" ${unchecked.has(cur) ? "" : "checked"}><span><b>${d.getMonth()+1}/${d.getDate()} ${WEEK[d.getDay()]}</b><small>${dateInfo(key, cur)}</small></span></label>`);
+    out.push(`<label class="dchip ${weCls(d.getDay())}"><input type="checkbox" value="${cur}" ${unchecked.has(cur) ? "" : "checked"}><span><b>${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]})</b><small>${dateInfo(key, cur)}</small></span></label>`);
     cur = addDays(cur, 1); n++;
   }
   el.innerHTML = out.join("") + (cur <= end ? `<p class="desc">한 번에 최대 ${MAX_RANGE_DAYS}일까지 고를 수 있어요.</p>` : "");
@@ -1505,7 +1519,7 @@ function renderMyList(){
       return `<div class="trip ${s.dir} ${run ? "" : "off"}"><b>${s.time}</b><span>${what}</span>${run ? "" : "<em>미운행</em>"}
         ${closed ? `<small style="margin-left:auto;color:var(--muted);font-size:12px">마감</small>` : `<span style="margin-left:auto;display:flex;gap:4px"><button style="color:var(--ink)" data-act="cellEdit" data-date="${date}" data-slot="${b.slot}">수정</button><button data-act="cellCancel" data-date="${date}" data-slot="${b.slot}" aria-label="${date} ${s.time} 신청 취소">취소</button></span>`}</div>`;
     }).join("");
-    return `<li class="${w === 0 || w === 6 ? "we" : ""}"><span class="md">${d.getMonth()+1}/${d.getDate()}<small>${WEEK[w]}요일${date === t0 ? ", 오늘" : ""}</small></span><div class="mi">${trips}</div></li>`;
+    return `<li class="${weCls(w)}"><span class="md">${d.getMonth()+1}/${d.getDate()}<small>${WEEK[w]}요일${date === t0 ? ", 오늘" : ""}</small></span><div class="mi">${trips}</div></li>`;
   }).join("");
 }
 
