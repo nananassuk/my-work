@@ -393,11 +393,10 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
     <div class="panel" id="superPanel" hidden>
       <h3>관리자 계정</h3>
-      <p class="desc">최고 관리자만 볼 수 있어요. 성명, 연락처, 임시 비밀번호로 만들면 관리자 로그인 목록에 이름이 올라가요. 본인은 첫 로그인 때 비밀번호를 바꿔야 해요.</p>
+      <p class="desc">최고 관리자만 볼 수 있어요. 성명과 연락처로 만들면 관리자 로그인 목록에 이름이 올라가요. 처음 비밀번호는 <b>휴대폰 번호 끝 4자리</b>이고, 본인이 상단 "비밀번호 변경"에서 바꿀 수 있어요.</p>
       <div class="grid-form">
         <label>성명<input id="mName" maxlength="20" autocomplete="off"></label>
         <label>연락처<input id="mPhone" inputmode="tel" placeholder="010-0000-0000"></label>
-        <label>임시 비밀번호 (8자리 이상)<input id="mPw" type="text" autocomplete="off"></label>
       </div>
       <div class="row-actions"><button class="primary" id="addAdmin">관리자 만들기</button></div>
       <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>성명</th><th>연락처</th><th>상태</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
@@ -494,7 +493,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <h3>기사님 공용 비밀번호</h3>
       <p class="desc" id="driverPwState"></p>
       <div class="range">
-        <label>새 비밀번호 (8자리 이상)<input id="driverPw" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label>새 비밀번호 (4자리 이상)<input id="driverPw" type="text" inputmode="numeric" autocomplete="off"></label>
         <button class="primary" id="saveDriverPw">기사님 비밀번호 설정</button>
       </div>
     </div>
@@ -596,8 +595,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
     <label>소속<span class="seg" id="sAcad"></span></label>
     <label>본명<input id="sName" maxlength="20" autocomplete="name"></label>
     <label>연락처<input id="sPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></label>
-    <label>비밀번호 (8자리 이상, 숫자만 써도 돼요)<input id="sPw" type="password" autocomplete="new-password"></label>
-    <label>비밀번호 확인<input id="sPw2" type="password" autocomplete="new-password"></label>
+    <p class="desc">로그인 비밀번호는 <b>휴대폰 번호 끝 4자리</b>예요.</p>
     <p class="err" id="sErr"></p>
     <div class="row-actions"><button id="sCancel">닫기</button><button class="primary" id="sGo">가입 신청</button></div>
   </div>
@@ -613,7 +611,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   <h3 id="pTitle">비밀번호 변경</h3>
   <p class="desc" id="pDesc" hidden>처음 받은 임시 비밀번호는 최고 관리자도 알고 있어요. 본인만 아는 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.</p>
   <label>현재 비밀번호<input id="pCur" type="password" autocomplete="current-password"></label>
-  <label>새 비밀번호 (8자리 이상)<input id="pNew" type="password" autocomplete="new-password"></label>
+  <label>새 비밀번호 (4자리 이상, 숫자만 써도 돼요)<input id="pNew" type="password" inputmode="numeric" autocomplete="new-password"></label>
   <label>새 비밀번호 확인<input id="pNew2" type="password" autocomplete="new-password"></label>
   <p class="err" id="pErr"></p>
   <div class="row-actions"><button id="pCancel">닫기</button><button class="primary" id="pGo">비밀번호 변경</button></div>
@@ -637,7 +635,10 @@ const firebaseConfig = {
 };
 /* 내부 계정 이메일에 쓰는 도메인 (실제 메일은 발송되지 않아요) */
 const ID_DOMAIN = "quetta-shuttle.local";
-const MIN_PW = 8;
+const MIN_PW = 4;
+/* Firebase는 6자리 이상만 허용해서, 짧은 비밀번호는 앞에 정해진 글자를 붙여 저장 (기존 8자리 계정은 그대로) */
+const fbPw = pw => pw.length < 6 ? `qtt-${pw}` : pw;
+const last4 = phone => String(phone).replace(/\D/g, "").slice(-4);
 const MAX_RANGE_DAYS = 62;
 
 /* 학원 코드는 고정, 이름과 약자는 관리 화면에서 수정 */
@@ -740,7 +741,7 @@ function renderWho(){
   const name = me.role === "rider" ? personLabel(me.uid) || me.displayName : me.role === "driver" ? "기사님" : (me.realName || "관리자");
   const roleLabel = me.role === "admin" && me.super ? "최고 관리자" : ({ admin:"관리자", driver:"기사님", rider:"탑승자" }[me.role] || "");
   $("#who").innerHTML = `<span class="name">${esc(name)}</span>${me.role !== "driver" ? `<span class="role">${roleLabel}</span>` : ""}
-    ${me.role !== "driver" ? '<button id="pwBtn">비밀번호 변경</button>' : ""}<button id="logoutBtn">로그아웃</button>`;
+    ${me.role === "admin" ? '<button id="pwBtn">비밀번호 변경</button>' : ""}<button id="logoutBtn">로그아웃</button>`;
 }
 function rangeOf(){
   if (state.view === "2w") return [state.date, addDays(state.date, 13)];
@@ -1024,7 +1025,7 @@ function renderAcad(force){
 function renderDriverPwState(){
   $("#driverPwState").textContent = state.config.driverEmail
     ? "설정되어 있어요. 새 비밀번호를 저장하면 기존 비밀번호는 바로 쓸 수 없게 돼요. 기사님이 바뀌거나 비밀번호가 새어 나갔을 때 바꿔 주세요."
-    : "아직 설정되지 않았어요. 설정해야 기사님이 로그인할 수 있어요. 생일이나 전화번호처럼 쉬운 숫자는 피해 주세요.";
+    : "아직 설정되지 않았어요. 숫자 4자리 이상으로 설정해 주세요. 설정해야 기사님이 로그인할 수 있어요.";
 }
 function renderUsers(){
   if (!isAdmin()) return;
@@ -1246,8 +1247,9 @@ function goStep2(mode){
   $("#lSearchWrap").hidden = !isList; $("#lNames").hidden = !isList;
   $("#lIdToggleWrap").hidden = mode !== "admin";
   $("#lIdWrap").hidden = mode !== "adminId";
-  $("#lPw").inputMode = mode === "driver" ? "numeric" : "text";
-  $("#lPw").classList.toggle("big-pw", mode === "driver");
+  $("#lPw").inputMode = mode === "adminId" ? "text" : "numeric";
+  $("#lPw").classList.toggle("big-pw", mode !== "adminId");
+  $("#lPw").placeholder = isAcad ? "휴대폰 번호 끝 4자리" : mode === "driver" ? "기사님 비밀번호" : "비밀번호";
   if (isList) renderNames();
   (mode === "adminId" ? $("#lId") : mode === "driver" ? $("#lPw") : $("#lSearch")).focus();
 }
@@ -1277,7 +1279,7 @@ async function doLogin(){
   if (!pw) return $("#lErr").textContent = "비밀번호를 입력해 주세요.";
   const btn = $("#lGo"); btn.disabled = true;
   try {
-    await signInWithEmailAndPassword(auth, email, pw);
+    await signInWithEmailAndPassword(auth, email, fbPw(pw));
     $("#loginDlg").close(); $("#lPw").value = "";
   } catch(e){
     $("#lErr").textContent = e.code === "auth/too-many-requests" ? "여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요." : "비밀번호가 맞지 않아요.";
@@ -1298,23 +1300,21 @@ $("#sGo").onclick = async () => {
   const academy = document.querySelector("[name=sAcad]:checked")?.value;
   const name = $("#sName").value.trim().replace(/\s+/g, " ");
   const phone = normPhone($("#sPhone").value);
-  const pw = $("#sPw").value, pw2 = $("#sPw2").value;
   $("#sErr").textContent = "";
   if (!academy) return $("#sErr").textContent = "소속을 골라 주세요.";
   if (!name) return $("#sErr").textContent = "본명을 입력해 주세요.";
   if (!phone) return $("#sErr").textContent = "연락처를 010-0000-0000 형식으로 입력해 주세요.";
-  if (pw.length < MIN_PW) return $("#sErr").textContent = `비밀번호는 ${MIN_PW}자리 이상이어야 해요.`;
-  if (pw !== pw2) return $("#sErr").textContent = "비밀번호 확인이 서로 달라요.";
+  const pw = last4(phone);
   const btn = $("#sGo"); btn.disabled = true; signingUp = true;
   let cred = null;
   try {
     const email = `u${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}@${ID_DOMAIN}`;
-    cred = await createUserWithEmailAndPassword(auth, email, pw);
+    cred = await createUserWithEmailAndPassword(auth, email, fbPw(pw));
     await setDoc(dref("users",cred.user.uid), { realName:name, academy, status:"pending", role:"rider", email, createdAt: serverTimestamp() });
     await setDoc(dref("contacts",cred.user.uid), { phone });
     await signOut(auth);
-    ["#sName","#sPhone","#sPw","#sPw2"].forEach(s => $(s).value = "");
-    $("#sDoneText").textContent = `관리자가 승인하면 로그인에서 "${acad(academy).name}"을 누르고 이름을 골라 들어올 수 있어요.`;
+    ["#sName","#sPhone"].forEach(s => $(s).value = "");
+    $("#sDoneText").textContent = `관리자가 승인하면 로그인에서 "${acad(academy).name}"을 누르고 이름을 고른 뒤, 휴대폰 번호 끝 4자리(${pw})를 입력하면 돼요.`;
     $("#sForm").hidden = true; $("#sDone").hidden = false;
   } catch(e){
     console.error(e);
@@ -1343,8 +1343,8 @@ $("#pGo").onclick = async () => {
   if (nw === cur) return $("#pErr").textContent = "지금과 다른 비밀번호로 정해 주세요.";
   try {
     const u = auth.currentUser;
-    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, cur));
-    await updatePassword(u, nw);
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, fbPw(cur)));
+    await updatePassword(u, fbPw(nw));
     if (state.me?.mustChangePw) await updateDoc(dref("users",u.uid), { mustChangePw:false });
     pwForced = false; $("#pwDlg").close(); ["#pCur","#pNew","#pNew2"].forEach(s => $(s).value = "");
     toast("비밀번호를 변경했어요");
@@ -1804,7 +1804,7 @@ $("#saveDriverPw").onclick = async () => {
   try {
     /* 브라우저에서는 다른 계정의 비밀번호를 직접 바꿀 수 없어서, 새 공용 계정을 만들고 이전 계정은 막아요 */
     const email = `driver.${Date.now().toString(36)}@${ID_DOMAIN}`;
-    const cred = await createUserWithEmailAndPassword(auth2, email, pw);
+    const cred = await createUserWithEmailAndPassword(auth2, email, fbPw(pw));
     await signOut(auth2);
     const batch = writeBatch(db);
     batch.set(dref("users",cred.user.uid), { realName:"기사님", academy:"", status:"approved", role:"driver", email, createdAt: serverTimestamp() });
@@ -1946,20 +1946,19 @@ $("#gCancelBtn").onclick = async () => {
 
 /* ===== 최고 관리자: 관리자 계정 ===== */
 $("#addAdmin").onclick = async () => {
-  const name = $("#mName").value.trim().replace(/\s+/g, " "), phone = normPhone($("#mPhone").value), pw = $("#mPw").value;
+  const name = $("#mName").value.trim().replace(/\s+/g, " "), phone = normPhone($("#mPhone").value), pw = last4($("#mPhone").value);
   if (!name) return toast("성명을 입력해 주세요");
   if (!phone) return toast("연락처를 010-0000-0000 형식으로 입력해 주세요");
-  if (pw.length < MIN_PW) return toast(`임시 비밀번호는 ${MIN_PW}자리 이상이어야 해요`);
   const btn = $("#addAdmin"); btn.disabled = true;
   try {
     const email = `admin.${Date.now().toString(36)}@${ID_DOMAIN}`;
-    const cred = await createUserWithEmailAndPassword(auth2, email, pw);
+    const cred = await createUserWithEmailAndPassword(auth2, email, fbPw(pw));
     await signOut(auth2);
     const uid = cred.user.uid;
-    await setDoc(dref("users",uid), { realName:name, role:"admin", status:"approved", mustChangePw:true, email, createdAt: serverTimestamp() });
+    await setDoc(dref("users",uid), { realName:name, role:"admin", status:"approved", email, createdAt: serverTimestamp() });
     await setDoc(dref("contacts",uid), { phone });
     await setDoc(dref("adminDirectory",uid), { name, email });
-    ["#mName","#mPhone","#mPw"].forEach(s => $(s).value = "");
+    ["#mName","#mPhone"].forEach(s => $(s).value = "");
     toast(`${name} 관리자를 만들었어요. 임시 비밀번호를 알려 주세요`);
   } catch(e){ fail(e); }
   finally { btn.disabled = false; }
