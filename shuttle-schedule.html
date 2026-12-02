@@ -414,20 +414,23 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
     <div class="panel">
       <h3>여러 날짜 운행 설정</h3>
-      <p class="desc">기간과 편을 골라 한 번에 미운행으로 바꾸거나 다시 운행으로 되돌려요. 이미 들어온 신청은 지우지 않고 미운행 안내로 표시돼요.</p>
+      <p class="desc">기간을 고르고 날짜만 체크한 뒤 "미운행 적용"을 누르면 그날 하루 전체가 미운행이 돼요. 주말은 "주말만 선택"을 누르면 한 번에 골라져요. 일부 편만 바꾸려면 아래 "하루 전체" 체크를 풀고 편을 고르세요. 이미 들어온 신청은 지우지 않고 미운행 안내로 표시돼요.</p>
       <div class="range">
         <label>시작일<input type="date" id="aStart"></label>
         <label>종료일<input type="date" id="aEnd"></label>
       </div>
       <div class="quick">
-        <button data-dq="a:all">전체 선택</button><button data-dq="a:none">전체 해제</button><button data-dq="a:weekend">주말 해제</button>
+        <button data-dq="a:weekendOnly">주말만 선택</button><button data-dq="a:all">전체 선택</button><button data-dq="a:none">전체 해제</button><button data-dq="a:weekend">주말 해제</button>
       </div>
       <div class="dates" id="aDates"></div>
+      <div class="slot-checks">
+        <label class="check" style="font-weight:700"><input type="checkbox" id="aAll" checked>하루 전체 (4편 모두)</label>
+      </div>
       <div class="slot-checks" id="aSlots">
-        <label class="check"><input type="checkbox" value="0730">07:30 출근</label>
-        <label class="check"><input type="checkbox" value="0930">09:30 출근</label>
-        <label class="check"><input type="checkbox" value="1700">17:00 퇴근</label>
-        <label class="check"><input type="checkbox" value="1900">19:00 퇴근</label>
+        <label class="check"><input type="checkbox" value="0730" checked>07:30 출근</label>
+        <label class="check"><input type="checkbox" value="0930" checked>09:30 출근</label>
+        <label class="check"><input type="checkbox" value="1700" checked>17:00 퇴근</label>
+        <label class="check"><input type="checkbox" value="1900" checked>19:00 퇴근</label>
       </div>
       <div class="grid-form"><label>사유나 안내<input id="aNote" maxlength="100" placeholder="예: 기사님 휴무, 학원 일정"></label></div>
       <div class="row-actions">
@@ -942,6 +945,7 @@ document.querySelectorAll("[data-dq]").forEach(b => b.onclick = () => {
     if (mode === "all") i.checked = true;
     if (mode === "none") i.checked = false;
     if (mode === "weekend"){ const w = parseYmd(i.value).getDay(); if (w === 0 || w === 6) i.checked = false; }
+    if (mode === "weekendOnly"){ const w = parseYmd(i.value).getDay(); i.checked = w === 0 || w === 6; }
   });
 });
 
@@ -1536,7 +1540,8 @@ async function applyRange(run){
   if (!dates.length) return toast("날짜를 하나 이상 골라 주세요");
   if (!slots.length) return toast("편을 하나 이상 골라 주세요");
   const note = $("#aNote").value.trim().slice(0,100);
-  if (!run && !confirm(`${dates.length}일, ${slots.map(id=>SLOT[id].time).join(", ")} 편을 미운행으로 바꿀까요?`)) return;
+  const what = slots.length === SLOTS.length ? "하루 전체" : `${slots.map(id=>SLOT[id].time).join(", ")} 편`;
+  if (!run && !confirm(`${dates.length}일을 ${what} 미운행으로 바꿀까요?`)) return;
   try {
     for (let i = 0; i < dates.length; i += 400){
       const batch = writeBatch(db);
@@ -1551,6 +1556,11 @@ async function applyRange(run){
   } catch(e){ fail(e); }
 }
 $("#aOffBtn").onclick = () => applyRange(false);
+$("#aAll").onchange = e => document.querySelectorAll("#aSlots input").forEach(i => i.checked = e.target.checked);
+$("#aSlots").addEventListener("change", () => {
+  const all = [...document.querySelectorAll("#aSlots input")];
+  $("#aAll").checked = all.every(i => i.checked);
+});
 
 /* ===== 관리자: 기사님 휴무 (자동 운행 조정) ===== */
 function renderLeaveDrivers(){
