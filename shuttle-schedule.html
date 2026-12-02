@@ -89,6 +89,13 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .cellbtns button.del{color:var(--danger)}
 .range-table td small.cl{display:block;font-size:11px;color:var(--muted)}
 #eDlg .seg{margin:4px 0 12px}
+.drv{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drv i{font-style:normal;display:inline-block;min-width:16px;padding:0 3px;margin-right:3px;border-radius:4px;background:var(--line);color:var(--ink)}
+.drv i.b-a1{background:#D7F0EA;color:#0E6B57} .drv i.b-a2{background:#FCE3E6;color:#A3283A}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .drv i.b-a1{background:#173F37;color:#7FD9C2} :root:not([data-theme="light"]) .drv i.b-a2{background:#4A1F27;color:#F5A3AF} }
+.drv.none{font-weight:500;color:var(--off)}
+#eDlg .eroute{font-size:13px;color:var(--muted);margin:-6px 0 14px;line-height:1.5}
+#eDlg .eroute b{color:var(--ink)}
 #eDlg .estate{font-size:14px;margin:0 0 14px;padding:10px 12px;border-radius:8px;background:var(--bg)}
 .range-table th,.range-table td{text-align:center;padding:8px 4px}
 .range-table thead th{font-size:13px;line-height:1.2}
@@ -272,6 +279,8 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .cellbtns{flex-direction:column;gap:3px;padding:0 2px}
   .cellbtns button{width:100%;padding:4px 0;font-size:11px}
   .range-table td small.sm{font-size:10px}
+  .drv{font-size:10px}
+  .drv .nm{display:none}
   .pax a{white-space:nowrap;font-size:10px;letter-spacing:-.03em}
   .pax li{padding:3px 2px}
   .stop{padding:0 1px}
@@ -537,6 +546,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   <h3 id="eTitle"></h3>
   <p class="estate" id="eState"></p>
   <label>시간<span class="seg" id="eTime" role="radiogroup" aria-label="시간"></span></label>
+  <p class="eroute" id="eRoute"></p>
   <label id="eStopLbl">위치<span class="seg" id="eStop" role="radiogroup" aria-label="위치"></span></label>
   <p class="err" id="eErr"></p>
   <div class="row-actions">
@@ -776,13 +786,17 @@ function renderTwoWeeks(){
       const rider = isRider();
       const btns = c.mine && !closed ? `<div class="cellbtns"><button data-act="cellEdit" data-date="${cur}" data-slot="${s.id}">수정</button><button class="del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">취소</button></div>` : "";
       if (!c.run) return `<td class="off ${s.dir}">미운행${c.mine && !closed ? `<div class="cellbtns"><button class="del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">취소</button></div>` : ""}</td>`;
+      const cfg = slotCfgFrom(state.rDays[cur], s.id);
+      const drv = cfg.driverName
+        ? `<span class="drv" title="${esc(cfg.driverName)} 기사님, ${esc(acad(cfg.driverBase).name)} 차량"><i class="b-${cfg.driverBase}">${esc(acad(cfg.driverBase).abbr)}</i><span class="nm">${esc(cfg.driverName)}</span></span>`
+        : `<span class="drv none">미배정</span>`;
       const tap = rider && !closed ? ` tap" data-act="cellEdit" data-date="${cur}" data-slot="${s.id}` : "";
       const myStop = c.mine ? `<em><span class="lg">내 신청 </span>${STOP_SHORT[c.mine.stop]}</em>` : "";
       if (rider){
-        if (c.mine) return `<td class="${s.dir} my${tap}"><b>${STOP_SHORT[c.mine.stop]}</b><small class="lg">${s.dir === "am" ? "탑승" : "하차"}</small>${closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
-        return `<td class="${s.dir}${tap}">${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</td>`;
+        if (c.mine) return `<td class="${s.dir} my${tap}">${drv}<b>${STOP_SHORT[c.mine.stop]}</b><small class="lg">${s.dir === "am" ? "탑승" : "하차"}</small>${closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
+        return `<td class="${s.dir}${tap}">${drv}${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</td>`;
       }
-      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"><b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
+      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}">${drv}<b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
     }).join("");
     rows.push(`<tr data-goto="${cur}" class="${cur === t0 ? "today" : ""} ${w === 0 || w === 6 ? "we" : ""}">
       <th><button class="dbtn" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기">${d.getMonth()+1}/${d.getDate()} ${WEEK[w]}</button>${leaveNames(state.rDays[cur]) ? `<small class="lv">${esc(leaveNames(state.rDays[cur]))} 휴무</small>` : ""}</th>${cells}</tr>`);
@@ -790,7 +804,7 @@ function renderTwoWeeks(){
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>
-    <p class="desc" style="margin-top:8px">${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
+    <p class="desc" style="margin-top:8px">칸 위의 ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
 }
 function renderMonth(){
   const [a, b] = rangeOf(); const t0 = today();
@@ -1336,6 +1350,7 @@ function openEdit(date, slotId){
     `<label><input type="radio" name="eTime" value="${x.id}" ${x.id === pickSlot ? "checked" : ""}><span>${x.time}</span></label>`).join("");
   $("#eStop").innerHTML = ["terminal","station"].map(k =>
     `<label><input type="radio" name="eStop" value="${k}" ${cur?.stop === k ? "checked" : ""}><span>${STOP_SHORT[k]} ${dir === "am" ? "탑승" : "하차"}</span></label>`).join("");
+  renderERoute();
   $("#eStopLbl").firstChild.textContent = dir === "am" ? "탑승 위치" : "하차 위치";
   $("#eDel").hidden = !cur; $("#eErr").textContent = "";
   $("#eDlg").showModal();
@@ -1350,6 +1365,15 @@ async function cancelMine(date, slotId){
   } catch(e){ fail(e); return false; }
 }
 $("#eClose").onclick = () => $("#eDlg").close();
+function renderERoute(){
+  if (!eCtx) return;
+  const slotId = document.querySelector("[name=eTime]:checked")?.value; if (!slotId) return;
+  const cfg = slotCfgFrom(state.rDays[eCtx.date], slotId);
+  if (!cfg.run){ $("#eRoute").innerHTML = "이 시간은 <b>미운행</b>이에요."; return; }
+  const who = cfg.driverName ? `<b>${esc(cfg.driverName)} 기사님</b> (${esc(acad(cfg.driverBase).name)} 차량)` : "<b>담당 기사 미배정</b>";
+  $("#eRoute").innerHTML = `${who}<br>${stops(SLOT[slotId].dir, cfg.driverBase).map(esc).join(" → ")}`;
+}
+$("#eTime").addEventListener("change", renderERoute);
 $("#toBulk").onclick = () => $("#riderBulk").scrollIntoView({ behavior: "smooth", block: "start" });
 $("#eDel").onclick = async () => { if (eCtx?.cur && await cancelMine(eCtx.date, eCtx.cur.slot)) $("#eDlg").close(); };
 $("#eSave").onclick = async () => {
