@@ -25,6 +25,10 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
+.rnote{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.rnote p{margin:0;flex:1;min-width:220px}
+.range-table td.tap .plus{color:var(--off);font-size:18px;line-height:1}
+.mday .mg i.mt{background:transparent;color:var(--off)}
 .leave{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:0 0 16px;font-size:14px}
 .range-table tbody th small.lv{display:block;font-size:11px;font-weight:500;color:var(--danger)}
 .section.first{margin-top:24px}
@@ -276,6 +280,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .range-table tr.today th .dbtn{text-decoration:underline;text-underline-offset:3px}
   .top{gap:8px}
   .brand span{display:block;margin:0}
+  .rnote button{width:100%}
 }
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -289,11 +294,28 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
   <div id="setupNotice" class="notice" hidden>Firebase 설정값이 비어 있어요. index.html 안의 firebaseConfig를 실제 프로젝트 값으로 바꿔 주세요.</div>
 
-  <!-- 탑승자: 내 신청 -->
-  <section class="section first" id="riderMine" hidden>
-    <h2>내 신청</h2>
-    <div class="panel"><ul class="mylist" id="myList"></ul></div>
-  </section>
+
+  <div class="datebar" id="boardTop">
+    <h1 class="date-title" id="dateTitle"></h1>
+    <div class="date-nav">
+      <button id="prevDay" aria-label="전날">‹</button>
+      <input type="date" id="dateInput" aria-label="날짜 선택">
+      <button id="nextDay" aria-label="다음날">›</button>
+      <button id="todayBtn">오늘</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="보기 방식">
+    <button role="tab" data-view="day" aria-selected="false">당일</button>
+    <button role="tab" data-view="2w" aria-selected="true">2주</button>
+    <button role="tab" data-view="month" aria-selected="false">월</button>
+  </div>
+
+  <div class="rnote" id="riderNote" hidden>
+    <p><b>내가 신청한 내역만 보여요.</b> 칸을 누르면 바로 신청하거나 수정, 취소할 수 있어요. 전체 탑승 인원은 로그아웃하면 볼 수 있어요.</p>
+    <button class="primary" id="toBulk">여러 날 한 번에 신청하기 ↓</button>
+  </div>
+
+  <div id="board"></div>
 
   <!-- 탑승자: 여러 날 신청 -->
   <section class="section" id="riderBulk" hidden>
@@ -331,23 +353,6 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <p class="result" id="rResult" role="status"></p>
     </div>
   </section>
-
-  <div class="datebar" id="boardTop">
-    <h1 class="date-title" id="dateTitle"></h1>
-    <div class="date-nav">
-      <button id="prevDay" aria-label="전날">‹</button>
-      <input type="date" id="dateInput" aria-label="날짜 선택">
-      <button id="nextDay" aria-label="다음날">›</button>
-      <button id="todayBtn">오늘</button>
-    </div>
-  </div>
-  <div class="tabs" role="tablist" aria-label="보기 방식">
-    <button role="tab" data-view="day" aria-selected="false">당일</button>
-    <button role="tab" data-view="2w" aria-selected="true">2주</button>
-    <button role="tab" data-view="month" aria-selected="false">월</button>
-  </div>
-
-  <div id="board"></div>
 
 
   <!-- 관리자 -->
@@ -773,6 +778,10 @@ function renderTwoWeeks(){
       if (!c.run) return `<td class="off ${s.dir}">미운행${c.mine && !closed ? `<div class="cellbtns"><button class="del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">취소</button></div>` : ""}</td>`;
       const tap = rider && !closed ? ` tap" data-act="cellEdit" data-date="${cur}" data-slot="${s.id}` : "";
       const myStop = c.mine ? `<em><span class="lg">내 신청 </span>${STOP_SHORT[c.mine.stop]}</em>` : "";
+      if (rider){
+        if (c.mine) return `<td class="${s.dir} my${tap}"><b>${STOP_SHORT[c.mine.stop]}</b><small class="lg">${s.dir === "am" ? "탑승" : "하차"}</small>${closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
+        return `<td class="${s.dir}${tap}">${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</td>`;
+      }
       return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"><b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
     }).join("");
     rows.push(`<tr data-goto="${cur}" class="${cur === t0 ? "today" : ""} ${w === 0 || w === 6 ? "we" : ""}">
@@ -794,12 +803,13 @@ function renderMonth(){
     const cells = SLOTS.map(s => {
       const c = rangeCount(cur, s.id);
       if (!c.run) return `<i class="off" title="${s.time} 미운행">${s.time.replace(/^0/,"")}</i>`;
+      if (isRider()) return c.mine ? `<i class="${s.dir} my" title="${s.time} ${STOP_SHORT[c.mine.stop]}">${c.mine.stop === "terminal" ? "터" : "역"}</i>` : `<i class="mt">-</i>`;
       return `<i class="${s.dir} ${c.mine ? "my" : ""}" title="${s.time} ${c.n}명">${c.n}</i>`;
     }).join("");
     days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${w === 0 || w === 6 ? "we" : ""}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span><span class="mg">${cells}</span></button>`);
   }
   $("#board").innerHTML = `<div class="month-bar">
-      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; 숫자는 신청 인원, 취소선은 미운행</span>
+      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; ${isRider() ? "터, 역은 내 신청 위치" : "숫자는 신청 인원"}, 취소선은 미운행</span>
       <button id="monthRefresh">${state.monthLoading ? "불러오는 중..." : "새로고침"}</button>
     </div>
     <div class="month">${heads}${blanks}${days.join("")}</div>
@@ -822,7 +832,8 @@ function slotCard(s){
 
   const canSeeNames = showPhone;
   const pax = arr => !canSeeNames
-    ? `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>${mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : ""}`
+    ? (isRider() ? (mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : "")
+      : `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>`)
     : arr.length ? `<ul class="pax">${arr.map(b => {
     const ph = b.phone || "";
     const byTitle = b.byName ? ` title="신청: ${esc(b.byName)}"` : "";
@@ -833,8 +844,8 @@ function slotCard(s){
 
   const route = stops(s.dir, c.driverBase).map(name => {
     const arr = name === "이천터미널" ? term : name === "이천역" ? sta : null;
-    const skip = c.run && name === "이천역" && sta.length === 0;
-    return `<div class="stop ${arr && arr.length ? "pickup" : ""} ${skip ? "skip" : ""}"><span class="dot"></span><b>${esc(name)}</b>${skip ? "<small>정차 없음</small>" : ""}${arr ? pax(arr) : ""}</div>`;
+    const skip = c.run && !isRider() && name === "이천역" && sta.length === 0;
+    return `<div class="stop ${arr && (isRider() ? mine && arr.includes(mine) : arr.length) ? "pickup" : ""} ${skip ? "skip" : ""}"><span class="dot"></span><b>${esc(name)}</b>${skip ? "<small>정차 없음</small>" : ""}${arr ? pax(arr) : ""}</div>`;
   }).join("");
 
   const driverLine = c.driverName ? `${esc(c.driverName)} 기사님` : "담당 기사 미배정";
@@ -864,7 +875,7 @@ function slotCard(s){
     <div class="slot-head">
       <div class="time">${s.time}</div>
       <div class="meta"><span class="driver">${driverLine}</span><span class="sub">${sub}</span></div>
-      <div class="count">${c.run ? `<b>${list.length}명</b>신청` : "<b>미운행</b>"}</div>
+      <div class="count">${!c.run ? "<b>미운행</b>" : isRider() ? (mine ? `<b>${STOP_SHORT[mine.stop]}</b>내 신청` : "<b>-</b>미신청") : `<b>${list.length}명</b>신청`}</div>
     </div>
     ${c.run ? (c.note ? `<p class="note">${esc(c.note)}</p>` : "") : `<p class="off-note">${esc(c.note || "이 편은 운행하지 않아요.")}</p>`}
     <div class="route">${route}</div>
@@ -995,8 +1006,8 @@ function renderUsers(){
 function renderAll(){
   renderWho(); renderDate(); renderBoard();
   $("#riderBulk").hidden = !isRider();
-  $("#riderMine").hidden = !isRider();
-  if (isRider()){ renderDates("r"); renderMyList(); }
+  $("#riderNote").hidden = !isRider();
+  if (isRider()){ renderDates("r"); }
   $("#admin").hidden = !isAdmin();
   $("#superPanel").hidden = !isSuper();
   if (isAdmin()){ renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("a"); }
@@ -1089,7 +1100,7 @@ function attachRoleSubs(){
   }
   if (me.role === "rider"){
     unsubMine = onSnapshot(query(col("bookings"), where("uid","==",me.uid)), s => {
-      state.myBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderDates("r"); renderMyList();
+      state.myBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderDates("r"); renderBoard();
     }, fail);
     refreshRange("r");
   }
@@ -1339,6 +1350,7 @@ async function cancelMine(date, slotId){
   } catch(e){ fail(e); return false; }
 }
 $("#eClose").onclick = () => $("#eDlg").close();
+$("#toBulk").onclick = () => $("#riderBulk").scrollIntoView({ behavior: "smooth", block: "start" });
 $("#eDel").onclick = async () => { if (eCtx?.cur && await cancelMine(eCtx.date, eCtx.cur.slot)) $("#eDlg").close(); };
 $("#eSave").onclick = async () => {
   const slotId = document.querySelector("[name=eTime]:checked")?.value;
