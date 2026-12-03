@@ -115,6 +115,14 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .range-table td small{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
 .range-table td.off{color:var(--off);font-size:12px;background:var(--bg)}
 .range-table td.my{box-shadow:0 0 0 2px var(--c) inset;border-radius:6px}
+.range-table td.one{padding:6px 4px;height:38px}
+.range-table td.one .line{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;max-width:100%}
+.range-table td.one .drv{display:inline;margin:0}
+.range-table td.one b{font-size:14px;color:var(--c)}
+.range-table td.one .plus{font-size:16px}
+.range-table td.one small.cl{display:inline;font-size:11px}
+.range-table td.my.one{background:var(--soft)}
+.range-table button.mini{font-size:11px;padding:2px 6px;min-height:0 !important;color:var(--danger);margin-left:4px}
 .range-table td.am{--c:var(--am)} .range-table td.pm{--c:var(--pm)}
 .range-table td em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--c)}
 .month-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--muted)}
@@ -281,6 +289,11 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .range-table thead th:first-child,.range-table tbody th{width:64px}
   .range-table td em{font-size:10px}
   .range-table td em .lg{display:none}
+  .range-table td.one{padding:5px 1px}
+  .range-table td.one .lg{display:none}
+  .range-table td.one .line{gap:3px;flex-wrap:wrap}
+  .range-table td.one b{font-size:12px;letter-spacing:-.02em}
+  .range-table td.one small.cl{font-size:10px}
   .cellbtns{flex-direction:column;gap:3px;padding:0 2px}
   .cellbtns button{width:100%;padding:4px 0;font-size:11px}
   .range-table td small.sm{font-size:10px}
@@ -810,7 +823,7 @@ function renderTwoWeeks(){
       const closed = isClosed(cur, s);
       const rider = isRider();
       const btns = c.mine && !closed ? `<div class="cellbtns"><button data-act="cellEdit" data-date="${cur}" data-slot="${s.id}">수정</button><button class="del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">취소</button></div>` : "";
-      if (!c.run) return `<td class="off ${s.dir}">미운행${c.mine && !closed ? `<div class="cellbtns"><button class="del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">취소</button></div>` : ""}</td>`;
+      if (!c.run) return `<td class="off ${s.dir}">미운행${c.mine && !closed ? ` <button class="mini del" data-act="cellCancel" data-date="${cur}" data-slot="${s.id}">내 신청 취소</button>` : ""}</td>`;
       const cfg = slotCfgFrom(state.rDays[cur], s.id);
       const drv = cfg.driverName
         ? `<span class="drv" title="${esc(cfg.driverName)} 기사님, ${esc(acad(cfg.driverBase).name)} 차량"><i class="b-${cfg.driverBase}">${esc(acad(cfg.driverBase).abbr)}</i><span class="nm">${esc(cfg.driverName)}</span></span>`
@@ -818,8 +831,8 @@ function renderTwoWeeks(){
       const tap = rider && !closed ? ` tap" data-act="cellEdit" data-date="${cur}" data-slot="${s.id}` : "";
       const myStop = c.mine ? `<em><span class="lg">내 신청 </span>${STOP_SHORT[c.mine.stop]}</em>` : "";
       if (rider){
-        if (c.mine) return `<td class="${s.dir} my${tap}">${drv}<b>${STOP_SHORT[c.mine.stop]}</b><small class="lg">${s.dir === "am" ? "탑승" : "하차"}</small>${closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
-        return `<td class="${s.dir}${tap}">${drv}${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</td>`;
+        if (c.mine) return `<td class="${s.dir} my one${tap}" title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"><span class="line">${drv}<b>${STOP_SHORT[c.mine.stop]}<span class="lg"> ${s.dir === "am" ? "탑승" : "하차"}</span></b>${closed ? `<small class="cl">마감</small>` : ""}</span></td>`;
+        return `<td class="${s.dir} one${tap}"><span class="line">${drv}${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</span></td>`;
       }
       return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}">${drv}<b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
     }).join("");
@@ -837,7 +850,7 @@ function renderTwoWeeks(){
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>
-    <p class="desc" style="margin-top:8px">칸 위의 ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
+    <p class="desc" style="margin-top:8px">${isRider() ? "색칠된 칸이 내 신청이에요. 칸을 누르면 수정하거나 취소할 수 있어요.<br>" : ""}칸 위의 ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
 }
 function renderMonth(){
   const [a, b] = rangeOf(); const t0 = today();
