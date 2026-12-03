@@ -30,12 +30,16 @@
 .status-on{color:var(--ok);font-weight:500}
 .rnote{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
 .rnote p{margin:0;flex:1;min-width:220px}
+.rnote p.sched{flex-basis:100%;font-size:13px;color:var(--muted);padding-bottom:6px;margin-bottom:2px;border-bottom:1px dashed var(--line)}
+.rnote p.sched b{color:var(--ink)}
 .rnote p.dl{flex-basis:100%;color:var(--danger);font-weight:500;padding-bottom:6px;margin-bottom:2px;border-bottom:1px dashed var(--line)}
 .range-table td.tap .plus{color:var(--off);font-size:18px;line-height:1}
 .mday .mg i.mt{background:transparent;color:var(--off)}
 .leave{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:0 0 16px;font-size:14px}
 .range-table tbody th small.lv{display:block;width:fit-content;margin-top:3px;font-size:11px;font-weight:700;color:var(--leave-ink);background:var(--leave-bg);border-radius:99px;padding:1px 8px;white-space:nowrap}
 .range-table td.alloff{background:var(--bg);color:var(--off);text-align:center;font-size:13px;letter-spacing:.02em}
+.range-table tbody th small.uc{display:block;width:fit-content;margin-top:3px;font-size:11px;font-weight:700;color:var(--muted);border:1px dashed var(--muted);border-radius:99px;padding:0 7px}
+.range-table td.alloff.unconf{background:repeating-linear-gradient(135deg,var(--bg),var(--bg) 8px,var(--surface) 8px,var(--surface) 16px)}
 .range-table td.alloff span{color:var(--muted);font-size:12px;margin-left:6px}
 .sat-c{color:var(--sat) !important} .sun-c{color:var(--sun) !important}
 .section.first{margin-top:24px}
@@ -385,6 +389,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
   <div class="rnote" id="riderNote" hidden>
     <p class="dl" id="deadlineNote"></p>
+    <p class="sched" id="schedNote"></p>
     <p><b>색칠된 칸이 내 신청이에요.</b> 칸을 누르면 바로 신청하거나 수정, 취소할 수 있어요. 칸 안의 숫자는 학원별 전체 탑승 인원이에요.</p>
     <button class="primary" id="toBulk">여러 날 한 번에 신청하기 ↓</button>
   </div>
@@ -475,6 +480,13 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       </div>
       <div id="dayForm" data-form></div>
       <div class="row-actions"><button class="primary" id="saveDay">이 날짜 저장</button></div>
+    </div>
+
+    <div class="panel">
+      <h3>기사님 스케줄 확정</h3>
+      <p class="desc">스케줄(미운행, 기사님 휴무)을 다 등록한 달을 체크하고 저장하세요. 체크한 달만 탑승자가 신청할 수 있고, 나머지 달은 "스케줄 미확정"으로 보여요. 관리자의 대리 신청은 확정과 관계없이 할 수 있어요.</p>
+      <div class="slot-checks" id="openMonths"></div>
+      <div class="row-actions"><button class="primary" id="saveOpenMonths">확정 월 저장</button></div>
     </div>
 
     <div class="panel">
@@ -714,7 +726,7 @@ const MAX_RANGE_DAYS = 62;
 const ACAD_KEYS = ["a1","a2"];
 const DEFAULT_CONFIG = {
   academies: { a1:{ name:"의대관", abbr:"의" }, a2:{ name:"QUETTA", abbr:"Q" } },
-  drivers: [], defaults: { slots:{} }, deadlineMin: 0, driverEmail: "", driverUid: ""
+  drivers: [], openMonths: [], defaults: { slots:{} }, deadlineMin: 0, driverEmail: "", driverUid: ""
 };
 const SLOTS = [
   { id:"0730", time:"07:30", dir:"am" },
@@ -787,9 +799,15 @@ function mergeConfig(d = {}){
     ...DEFAULT_CONFIG, ...d,
     academies: Object.fromEntries(ACAD_KEYS.map(k => [k, { ...DEFAULT_CONFIG.academies[k], ...(d.academies?.[k] || {}) }])),
     drivers: Array.isArray(d.drivers) ? d.drivers : [],
+    openMonths: Array.isArray(d.openMonths) ? d.openMonths : [],
     defaults: { slots: d.defaults?.slots || {} }
   };
 }
+/* 기사님 스케줄이 확정된 달인지 (확정된 달만 탑승자가 신청 가능) */
+const monthOf = date => date.slice(0, 7);
+const isConfirmed = date => state.config.openMonths.includes(monthOf(date));
+const UNCONF_MSG = "아직 기사님 스케줄이 확정되지 않았어요. 확정된 뒤에 신청할 수 있어요.";
+const monthName = m => `${Number(m.slice(5))}월`;
 
 /* ===== 계산 ===== */
 function slotCfgFrom(dayData, id){
@@ -900,12 +918,16 @@ function renderTwoWeeks(){
     const offAll = SLOTS.every(s => !slotCfgFrom(state.rDays[cur], s.id).run);
     const myLeft = isRider() && SLOTS.some(s => rangeCount(cur, s.id).mine && !isClosed(cur, s));
     let rowCells = cells;
-    if (offAll && !myLeft){
+    const unconf = !isConfirmed(cur);
+    const myAny = isRider() && SLOTS.some(s => rangeCount(cur, s.id).mine);
+    if (isRider() && unconf && !myAny){
+      rowCells = `<td class="alloff unconf" colspan="${SLOTS.length}">스케줄 미확정<span>확정 후 신청할 수 있어요</span></td>`;
+    } else if (offAll && !myLeft){
       const notes = [...new Set(SLOTS.map(s => slotCfgFrom(state.rDays[cur], s.id).note).filter(Boolean))];
       rowCells = `<td class="alloff" colspan="${SLOTS.length}">미운행${notes.length ? `<span>${esc(notes.join(", "))}</span>` : ""}</td>`;
     }
     rows.push(`<tr data-goto="${cur}" class="${cur === t0 ? "today" : ""} ${weCls(w)}">
-      <th><button class="dbtn" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기">${d.getMonth()+1}/${d.getDate()} (${WEEK[w]})</button>${leaveNames(state.rDays[cur]) ? `<small class="lv">${esc(leaveNames(state.rDays[cur]))} 휴무</small>` : ""}</th>${rowCells}</tr>`);
+      <th><button class="dbtn" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기">${d.getMonth()+1}/${d.getDate()} (${WEEK[w]})</button>${leaveNames(state.rDays[cur]) ? `<small class="lv">${esc(leaveNames(state.rDays[cur]))} 휴무</small>` : ""}${unconf && !isRider() ? `<small class="uc">미확정</small>` : ""}</th>${rowCells}</tr>`);
   }
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
@@ -926,7 +948,8 @@ function renderMonth(){
       return `<i class="${s.dir} ${c.mine ? "my" : ""}" title="${s.time} ${c.n}명">${c.n}</i>`;
     }).join("");
     const offAll = SLOTS.every(s => !rangeCount(cur, s.id).run);
-    const body = offAll ? `<span class="moff">미운행</span>` : `<span class="mg">${cells}</span>`;
+    const unconfM = isRider() && !isConfirmed(cur) && !SLOTS.some(s => rangeCount(cur, s.id).mine);
+    const body = unconfM ? `<span class="moff">미확정</span>` : offAll ? `<span class="moff">미운행</span>` : `<span class="mg">${cells}</span>`;
     days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${weCls(w)} ${offAll ? "alloff" : ""}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span>${body}</button>`);
   }
   $("#board").innerHTML = `<div class="month-bar">
@@ -982,7 +1005,8 @@ function slotCard(s){
   let controls = "";
   if (isRider()){
     const lbl = s.dir === "am" ? "탑승 위치" : "하차 위치";
-    if (!c.run) controls = `<p class="hint">${mine ? "미운행으로 바뀌었어요. 다른 편을 이용해 주세요." : "미운행이라 신청할 수 없어요."}</p>${mine && !closed ? `<button class="ghost" data-act="cancel" data-slot="${s.id}">신청 취소</button>` : ""}`;
+    if (c.run && !isConfirmed(state.date) && !mine) controls = `<p class="hint">${UNCONF_MSG}</p>`;
+    else if (!c.run) controls = `<p class="hint">${mine ? "미운행으로 바뀌었어요. 다른 편을 이용해 주세요." : "미운행이라 신청할 수 없어요."}</p>${mine && !closed ? `<button class="ghost" data-act="cancel" data-slot="${s.id}">신청 취소</button>` : ""}`;
     else if (closed) controls = `<p class="hint">신청이 마감됐어요.${mine ? ` 내 신청: ${STOP_NAME[mine.stop]}` : ""}</p>`;
     else {
       const dl = new Date(deadlineAt(state.date, s));
@@ -1021,8 +1045,9 @@ function renderDates(key){
   while (cur <= end && n < MAX_RANGE_DAYS){
     const d = parseYmd(cur);
     const dayOff = (key === "r" || key === "g") && SLOTS.every(s => state.rangeDays[key][cur]?.slots?.[s.id]?.run === false);
-    out.push(dayOff
-      ? `<label class="dchip ${weCls(d.getDay())} dayoff"><input type="checkbox" value="${cur}" disabled><span><b>${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]})</b><small>미운행</small></span></label>`
+    const unconfD = key === "r" && !isConfirmed(cur);
+    out.push(dayOff || unconfD
+      ? `<label class="dchip ${weCls(d.getDay())} dayoff"><input type="checkbox" value="${cur}" disabled><span><b>${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]})</b><small>${unconfD ? "스케줄 미확정" : "미운행"}</small></span></label>`
       : `<label class="dchip ${weCls(d.getDay())}"><input type="checkbox" value="${cur}" ${unchecked.has(cur) ? "" : "checked"}><span><b>${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]})</b><small>${dateInfo(key, cur)}</small></span></label>`);
     cur = addDays(cur, 1); n++;
   }
@@ -1146,14 +1171,14 @@ function renderAll(){
   $("#landing").hidden = !authReady || !!me;
   $("#mainArea").hidden = !ok;
   if (!me) renderPick();
-  renderDriverBar(); renderDeadlineNote();
+  renderDriverBar(); renderDeadlineNote(); renderSchedNote();
   renderWho(); renderDate(); renderBoard();
   $("#riderBulk").hidden = !isRider();
   $("#riderNote").hidden = !isRider();
   if (isRider()){ renderDates("r"); }
   $("#admin").hidden = !isAdmin();
   $("#superPanel").hidden = !isSuper();
-  if (isAdmin()){ renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("a"); }
+  if (isAdmin()){ renderOpenMonths(); renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("a"); }
 }
 function renderLogs(){
   if (!isAdmin()) return;
@@ -1174,6 +1199,13 @@ function renderAdmins(){
 }
 
 /* ===== 기사님 연락처 (로그인한 사람만) ===== */
+function renderSchedNote(){
+  const now = monthOf(today());
+  const open = state.config.openMonths.filter(m => m >= now).sort();
+  $("#schedNote").innerHTML = `<b>신청 가능한 달: ${open.length ? open.map(monthName).join(", ") : "아직 없음"}</b><br>
+    기사님 운행 스케줄은 보통 전월 10~20일 사이에 다음 달 것이 확정돼 올라가고, 확정된 달만 신청할 수 있어요.
+    학원 일정에 따라 운행이 바뀔 수 있어요. 변경은 최소 1주일 전에 이곳에 공지하고, 그러지 못한 경우 카카오톡방으로 안내해요.`;
+}
 function renderDeadlineNote(){
   const m = Number(state.config.deadlineMin) || 0;
   const h = Math.floor(m / 60), mm = m % 60;
@@ -1193,7 +1225,7 @@ function subscribePublic(){
   if (!CONFIGURED) return;
   onSnapshot(dref("config","site"), s => {
     state.config = mergeConfig(s.exists() ? s.data() : {});
-    renderWho(); renderBoard(); renderDeadlineNote();
+    renderWho(); renderBoard(); renderDeadlineNote(); renderSchedNote(); renderDates("r"); renderOpenMonths();
     if (isAdmin()){ renderLeaveDrivers(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
     if ($("#loginDlg").open && !$("#lStep1").hidden) renderPick();
   }, fail);
@@ -1522,6 +1554,7 @@ function openEdit(date, slotId){
   if (!isRider()) return;
   const dir = SLOT[slotId].dir;
   const cur = findMine(date, dir);
+  if (!isConfirmed(date) && !cur) return toast(UNCONF_MSG);
   eCtx = { date, dir, cur };
   const d = parseYmd(date);
   $("#eTitle").textContent = `${d.getMonth()+1}/${d.getDate()} ${WEEK[d.getDay()]} ${dir === "am" ? "출근" : "퇴근"} ${cur ? "신청 수정" : "신청"}`;
@@ -1541,6 +1574,7 @@ function openEdit(date, slotId){
   $("#eStopLbl").firstChild.textContent = dir === "am" ? "탑승 위치" : "하차 위치";
   $("#eDel").hidden = !cur || curClosed; $("#eErr").textContent = eCtx.allClosed ? "이 날은 모든 시간이 마감됐어요." : "";
   $("#eSave").disabled = eCtx.allClosed;
+  if (!isConfirmed(date)){ $("#eSave").disabled = true; $("#eErr").textContent = "스케줄이 확정되지 않은 날이라 변경은 안 되고 취소만 할 수 있어요."; }
   $("#eDlg").showModal();
 }
 async function cancelMine(date, slotId){
@@ -1606,7 +1640,9 @@ $("#rApplyBtn").onclick = async () => {
     const days = await loadDays(dates[0], dates[dates.length-1]); state.rangeDays.r = { ...state.rangeDays.r, ...days };
     const plan = [[$("#rAmTime").value, amStop], [$("#rPmTime").value, pmStop]].filter(p => p[1] !== "keep");
     let off = 0, closed = 0; const tasks = [];
+    let unconf = 0;
     for (const date of dates) for (const [slotId, stop] of plan){
+      if (!isConfirmed(date)){ unconf++; continue; }
       if (!slotCfgFrom(days[date], slotId).run){ off++; continue; }
       if (isClosed(date, SLOT[slotId])){ closed++; continue; }
       tasks.push(bookOne(date, slotId, stop));
@@ -1616,6 +1652,7 @@ $("#rApplyBtn").onclick = async () => {
     const parts = [`${ok}건 신청했어요.`];
     if (off) parts.push(`미운행 ${off}건은 제외했어요.`);
     if (closed) parts.push(`마감된 ${closed}건은 제외했어요.`);
+    if (unconf) parts.push(`스케줄 미확정 ${unconf}건은 제외했어요.`);
     if (bad) parts.push(`${bad}건은 실패했어요. 다시 시도해 주세요.`);
     $("#rResult").textContent = parts.join(" ");
     if (state.view === "month") subscribeRange();
@@ -1727,6 +1764,26 @@ $("#aSlots").addEventListener("change", () => {
   const all = [...document.querySelectorAll("#aSlots input")];
   $("#aAll").checked = all.every(i => i.checked);
 });
+
+/* ===== 관리자: 스케줄 확정 월 ===== */
+function renderOpenMonths(){
+  if (!isAdmin()) return;
+  const el = $("#openMonths"); if (el.dataset.dirty === "1") return;
+  const t = parseYmd(today()); const months = [];
+  for (let i = 0; i < 6; i++){ const d = new Date(t.getFullYear(), t.getMonth() + i, 1); months.push(ymd(d).slice(0, 7)); }
+  el.innerHTML = months.map(m => `<label class="check"><input type="checkbox" value="${m}" ${state.config.openMonths.includes(m) ? "checked" : ""}>${m.slice(0,4)}년 ${monthName(m)}</label>`).join("");
+}
+$("#openMonths").addEventListener("change", () => $("#openMonths").dataset.dirty = "1");
+$("#saveOpenMonths").onclick = async () => {
+  const shown = [...document.querySelectorAll("#openMonths input")];
+  const keep = state.config.openMonths.filter(m => !shown.some(i => i.value === m));
+  const openMonths = [...new Set([...keep, ...shown.filter(i => i.checked).map(i => i.value)])].sort();
+  try {
+    await setDoc(dref("config","site"), { openMonths }, { merge:true });
+    $("#openMonths").dataset.dirty = "";
+    toast(`확정 월을 저장했어요: ${openMonths.filter(m => m >= monthOf(today())).map(monthName).join(", ") || "없음"}`);
+  } catch(e){ fail(e); }
+};
 
 /* ===== 관리자: 기사님 휴무 (자동 운행 조정) ===== */
 function renderLeaveDrivers(){
