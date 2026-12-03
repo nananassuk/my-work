@@ -41,6 +41,7 @@
 .plist .x{border:0;background:none;color:var(--danger);font-size:17px;padding:0 4px;min-height:0 !important}
 .rnote{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
 .rnote p{margin:0;flex:1;min-width:220px}
+.rnote p.dl{flex-basis:100%;color:var(--danger);font-weight:500;padding-bottom:6px;margin-bottom:2px;border-bottom:1px dashed var(--line)}
 .range-table td.tap .plus{color:var(--off);font-size:18px;line-height:1}
 .mday .mg i.mt{background:transparent;color:var(--off)}
 .leave{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:0 0 16px;font-size:14px}
@@ -94,8 +95,32 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 #eDlg .seg{margin:4px 0 12px}
 .drv{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drv i{font-style:normal;display:inline-block;min-width:16px;padding:0 3px;margin-right:3px;border-radius:4px;background:var(--line);color:var(--ink)}
-.drv i.b-a1{background:#D7F0EA;color:#0E6B57} .drv i.b-a2{background:#FCE3E6;color:#A3283A}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .drv i.b-a1{background:#173F37;color:#7FD9C2} :root:not([data-theme="light"]) .drv i.b-a2{background:#4A1F27;color:#F5A3AF} }
+.ab{display:inline-block;min-width:18px;text-align:center;font-size:11px;font-weight:700;font-style:normal;line-height:1.5;border-radius:4px;padding:0 4px;margin-right:4px;vertical-align:1px;background:var(--line);color:var(--ink)}
+.drv i.b-a1,.ab.b-a1{background:#D7F0EA;color:#0E6B57} .drv i.b-a2,.ab.b-a2{background:#FCE3E6;color:#A3283A}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .drv i.b-a1,:root:not([data-theme="light"]) .ab.b-a1{background:#173F37;color:#7FD9C2} :root:not([data-theme="light"]) .drv i.b-a2,:root:not([data-theme="light"]) .ab.b-a2{background:#4A1F27;color:#F5A3AF} }
+/* 로그인 전 화면 */
+.landing{max-width:440px;margin:40px auto 0;text-align:center}
+.landing h1{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+.landing p{color:var(--muted);margin:0 0 20px;font-size:14px}
+.landing .pick{text-align:left}
+.landing .sign{margin-top:16px}
+/* 기사님 연락처 줄 */
+.dbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:14px 0 0;font-size:14px}
+.dbar > b{font-size:13px;color:var(--muted);font-weight:500}
+.dbar .dp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dbar a{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px dashed var(--muted)}
+/* 2주 표: 모든 줄 같은 높이, 학원별 인원 */
+.range-table tbody tr{height:60px}
+.range-table td .acc{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-top:2px;font-size:12px;white-space:nowrap}
+.range-table td .acc > span{display:inline-flex;align-items:center;white-space:nowrap}
+.range-table td .acc b{display:inline;font-size:13px;margin-right:1px}
+.range-table td .acc .t{color:var(--muted);display:inline}
+.range-table td .acc .sm{display:none}
+.range-table td .tl{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.range-table td .tl .drv{margin:0}
+.range-table td.my .mytag{font-size:11px;font-weight:700;color:var(--on-c);background:var(--c);border-radius:4px;padding:0 5px;line-height:1.6}
+.range-table tbody th{height:60px}
+.range-table td .none0{color:var(--off)}
 .drv.none{font-weight:500;color:var(--off)}
 #eDlg .eroute{font-size:13px;color:var(--muted);margin:-6px 0 14px;line-height:1.5}
 #eDlg .eroute b{color:var(--ink)}
@@ -197,7 +222,8 @@ p.desc{font-size:13px;color:var(--muted);margin:0 0 14px}
 .dayrow:first-child{border-top:0}
 .dr-time{font-weight:700;font-variant-numeric:tabular-nums}
 .dr-time.am{color:var(--am)} .dr-time.pm{color:var(--pm)}
-.drow{display:grid;grid-template-columns:minmax(120px,1fr) minmax(140px,1fr) auto;gap:8px;align-items:center;padding:6px 0}
+.drow{display:grid;grid-template-columns:minmax(100px,1fr) minmax(130px,1fr) minmax(120px,1fr) auto;gap:8px;align-items:center;padding:6px 0}
+@media (max-width:640px){ .drow{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:10px 0} }
 .arow{display:grid;grid-template-columns:90px minmax(120px,1fr) 90px;gap:8px;align-items:center;padding:6px 0}
 .arow span{font-size:13px;color:var(--muted)}
 .check{display:flex;align-items:center;gap:6px;font-size:14px}
@@ -236,7 +262,6 @@ th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 th{font-weight:500;color:var(--muted);font-size:13px;border-top:0}
 td input{width:140px}
 td button{font-size:13px;padding:6px 10px}
-.abbr{display:inline-block;min-width:22px;text-align:center;font-size:12px;font-weight:700;border-radius:4px;background:var(--line);padding:0 4px;margin-right:4px}
 
 dialog{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--surface);color:var(--ink);width:min(92vw,420px)}
 dialog::backdrop{background:rgba(20,26,38,.45)}
@@ -289,6 +314,16 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .range-table thead th:first-child,.range-table tbody th{width:64px}
   .range-table td em{font-size:10px}
   .range-table td em .lg{display:none}
+  .range-table tbody tr{height:78px}
+  .range-table tbody th{height:78px}
+  .range-table td .acc{flex-direction:column;gap:1px;font-size:10px;letter-spacing:-.02em}
+  .range-table td .acc .lg{display:none}
+  .range-table td .acc .sm{display:inline}
+  .range-table td .acc .ab{font-size:9px;min-width:13px;padding:0 2px;margin-right:2px}
+  .range-table td .acc b{font-size:11px}
+  .range-table td.my .mytag .lg{display:none}
+  .range-table td .tl{gap:2px}
+  .range-table td.my .mytag{font-size:10px;padding:0 3px}
   .range-table td.one{padding:5px 1px}
   .range-table td.one .lg{display:none}
   .range-table td.one .line{gap:3px;flex-wrap:wrap}
@@ -321,6 +356,15 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   <div id="setupNotice" class="notice" hidden>Firebase 설정값이 비어 있어요. shuttle-schedule.html 안의 firebaseConfig를 실제 프로젝트 값으로 바꿔 주세요.</div>
 
 
+  <section class="landing" id="landing" hidden>
+    <h1>셔틀 탑승 현황</h1>
+    <p>로그인하면 운행 현황을 보고 신청할 수 있어요.</p>
+    <div class="pick" id="landPick"></div>
+    <div class="sign"><button class="ghost" id="signBtn2">처음이신가요? 가입 신청</button></div>
+  </section>
+
+  <div id="mainArea" hidden>
+  <div class="dbar" id="driverBar" hidden></div>
   <div class="datebar" id="boardTop">
     <h1 class="date-title" id="dateTitle"></h1>
     <div class="date-nav">
@@ -337,7 +381,8 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   </div>
 
   <div class="rnote" id="riderNote" hidden>
-    <p><b>내가 신청한 내역만 보여요.</b> 칸을 누르면 바로 신청하거나 수정, 취소할 수 있어요. 전체 탑승 인원은 로그아웃하면 볼 수 있어요.</p>
+    <p class="dl" id="deadlineNote"></p>
+    <p><b>색칠된 칸이 내 신청이에요.</b> 칸을 누르면 바로 신청하거나 수정, 취소할 수 있어요. 칸 안의 숫자는 학원별 전체 탑승 인원이에요.</p>
     <button class="primary" id="toBulk">여러 날 한 번에 신청하기 ↓</button>
   </div>
 
@@ -379,6 +424,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <p class="result" id="rResult" role="status"></p>
     </div>
   </section>
+  </div>
 
 
   <!-- 관리자 -->
@@ -699,7 +745,7 @@ const dref = (name, ...ids) => doc(db, ...ROOT, name, ...ids);
 const auth2 = getAuth(initializeApp(firebaseConfig, "secondary"));
 
 const state = {
-  date: today(), view: "2w", me: null, config: structuredClone(DEFAULT_CONFIG),
+  date: today(), view: "2w", me: null, driverPhones: {}, config: structuredClone(DEFAULT_CONFIG),
   rDays: {}, rBookings: [], rGuests: [], monthLoading: false,
   day: {}, bookings: [], guestBookings: [], guestContacts: {}, logs: [], myBookings: [], directory: {}, adminDir: {}, contacts: {}, users: [],
   rangeDays: { r:{}, a:{}, g:{}, v:{} }
@@ -722,6 +768,8 @@ const isRider = () => state.me?.role === "rider";
 const isAdmin = () => state.me?.role === "admin" && !state.me.mustChangePw;
 const isSuper = () => isAdmin() && state.me.super === true;
 const acad = k => state.config.academies[k] || { name:"", abbr:"" };
+const badge = k => `<span class="ab b-${esc(k)}">${esc(acad(k).abbr)}</span>`;
+const personHtml = uid => { const d = state.directory[uid]; return d ? `${badge(d.academy)}${esc(d.name)}` : ""; };
 const personLabel = uid => { const d = state.directory[uid]; return d ? `${acad(d.academy).abbr} ${d.name}` : ""; };
 function mergeConfig(d = {}){
   return {
@@ -757,12 +805,12 @@ async function loadDays(start, end){
 function renderWho(){
   const me = state.me;
   if (!me){
-    $("#who").innerHTML = `<button id="signBtn">가입 신청</button><button class="primary" id="loginBtn">로그인</button>`;
+    $("#who").innerHTML = "";
     return;
   }
-  const name = me.role === "rider" ? personLabel(me.uid) || me.displayName : me.role === "driver" ? "기사님" : (me.realName || "관리자");
+  const name = me.role === "rider" ? (personHtml(me.uid) || esc(me.displayName || "")) : esc(me.role === "driver" ? "기사님" : (me.realName || "관리자"));
   const roleLabel = me.role === "admin" && me.super ? "최고 관리자" : ({ admin:"관리자", driver:"기사님", rider:"탑승자" }[me.role] || "");
-  $("#who").innerHTML = `<span class="name">${esc(name)}</span>${me.role !== "driver" ? `<span class="role">${roleLabel}</span>` : ""}
+  $("#who").innerHTML = `<span class="name">${name}</span>${me.role !== "driver" ? `<span class="role">${roleLabel}</span>` : ""}
     ${me.role === "admin" ? '<button id="pwBtn">비밀번호 변경</button>' : ""}<button id="logoutBtn">로그아웃</button>`;
 }
 function rangeOf(){
@@ -801,8 +849,11 @@ function renderBoard(){
 function rangeCount(date, slotId){
   const me = state.me;
   const regs = state.rBookings.filter(b => b.date === date && b.slot === slotId && state.directory[b.uid]);
-  const all = [...regs, ...state.rGuests.filter(g => g.date === date && g.slot === slotId)];
+  const all = [...regs.map(b => ({ ...b, ak: state.directory[b.uid].academy })), ...state.rGuests.filter(g => g.date === date && g.slot === slotId).map(g => ({ ...g, ak: g.academy }))];
+  const by = Object.fromEntries(ACAD_KEYS.map(k => { const x = all.filter(b => b.ak === k);
+    return [k, { n: x.length, t: x.filter(b => b.stop === "terminal").length, st: x.filter(b => b.stop === "station").length }]; }));
   return {
+    by,
     run: slotCfgFrom(state.rDays[date], slotId).run,
     n: all.length,
     t: all.filter(x => x.stop === "terminal").length,
@@ -829,12 +880,11 @@ function renderTwoWeeks(){
         ? `<span class="drv" title="${esc(cfg.driverName)} 기사님, ${esc(acad(cfg.driverBase).name)} 차량"><i class="b-${cfg.driverBase}">${esc(acad(cfg.driverBase).abbr)}</i><span class="nm">${esc(cfg.driverName)}</span></span>`
         : `<span class="drv none">미배정</span>`;
       const tap = rider && !closed ? ` tap" data-act="cellEdit" data-date="${cur}" data-slot="${s.id}` : "";
-      const myStop = c.mine ? `<em><span class="lg">내 신청 </span>${STOP_SHORT[c.mine.stop]}</em>` : "";
-      if (rider){
-        if (c.mine) return `<td class="${s.dir} my one${tap}" title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"><span class="line">${drv}<b>${STOP_SHORT[c.mine.stop]}<span class="lg"> ${s.dir === "am" ? "탑승" : "하차"}</span></b>${closed ? `<small class="cl">마감</small>` : ""}</span></td>`;
-        return `<td class="${s.dir} one${tap}"><span class="line">${drv}${closed ? `<small class="cl">마감</small>` : `<span class="plus" aria-label="신청하기">+</span>`}</span></td>`;
-      }
-      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}">${drv}<b class="${c.n ? "" : "zero"}">${c.n}</b>${c.n ? `<small class="lg">터미널 ${c.t}, 이천역 ${c.st}</small><small class="sm">터${c.t} 역${c.st}</small>` : ""}${myStop}${c.mine && closed ? `<small class="cl">마감</small>` : ""}${btns}</td>`;
+      const acc = ACAD_KEYS.filter(k => c.by[k].n).map(k => { const x = c.by[k];
+        return `<span>${badge(k)}<b>${x.n}</b><span class="t lg">명 (터${x.t}·역${x.st})</span><span class="t sm"> 터${x.t}역${x.st}</span></span>`; }).join("");
+      const empty = rider && !closed && !c.mine ? `<span class="plus" aria-label="신청하기">+</span>` : `<span class="none0">0</span>`;
+      const mytag = c.mine ? `<span class="mytag">내 ${STOP_SHORT[c.mine.stop]}${closed ? "<span class=\"lg\"> 마감</span>" : ""}</span>` : "";
+      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"${c.mine ? ` title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"` : ""}><div class="tl">${drv}${mytag}</div>${c.n ? `<div class="acc">${acc}</div>` : empty}</td>`;
     }).join("");
     /* 하루 4편 모두 미운행이면 한 칸으로 합침 (탑승자에게 취소할 신청이 남아 있으면 칸별로 표시) */
     const offAll = SLOTS.every(s => !slotCfgFrom(state.rDays[cur], s.id).run);
@@ -850,7 +900,7 @@ function renderTwoWeeks(){
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>
-    <p class="desc" style="margin-top:8px">${isRider() ? "색칠된 칸이 내 신청이에요. 칸을 누르면 수정하거나 취소할 수 있어요.<br>" : ""}칸 위의 ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
+    <p class="desc" style="margin-top:8px">${isRider() ? "색칠된 칸이 내 신청이에요. 칸을 누르면 수정하거나 취소할 수 있어요.<br>" : ""}숫자는 학원별 탑승 인원이고, 괄호 안은 터미널, 이천역 인원이에요.<br>칸 위의 ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
 }
 function renderMonth(){
   const [a, b] = rangeOf(); const t0 = today();
@@ -863,7 +913,6 @@ function renderMonth(){
     const cells = SLOTS.map(s => {
       const c = rangeCount(cur, s.id);
       if (!c.run) return `<i class="off" title="${s.time} 미운행">${s.time.replace(/^0/,"")}</i>`;
-      if (isRider()) return c.mine ? `<i class="${s.dir} my" title="${s.time} ${STOP_SHORT[c.mine.stop]}">${c.mine.stop === "terminal" ? "터" : "역"}</i>` : `<i class="mt">-</i>`;
       return `<i class="${s.dir} ${c.mine ? "my" : ""}" title="${s.time} ${c.n}명">${c.n}</i>`;
     }).join("");
     const offAll = SLOTS.every(s => !rangeCount(cur, s.id).run);
@@ -871,7 +920,7 @@ function renderMonth(){
     days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${weCls(w)} ${offAll ? "alloff" : ""}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span>${body}</button>`);
   }
   $("#board").innerHTML = `<div class="month-bar">
-      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; ${isRider() ? "터, 역은 내 신청 위치" : "숫자는 신청 인원"}, 취소선은 그 시간만 미운행</span>
+      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; 숫자는 신청 인원${isRider() ? ", 테두리는 내 신청" : ""}, 취소선은 그 시간만 미운행</span>
       <button id="monthRefresh">${state.monthLoading ? "불러오는 중..." : "새로고침"}</button>
     </div>
     <div class="month">${heads}${blanks}${days.join("")}</div>
@@ -883,10 +932,11 @@ function slotCard(s){
   const showPhone = me && !me.mustChangePw && (me.role === "admin" || me.role === "driver");
   const list = [
     ...state.bookings.filter(b => b.slot === s.id && state.directory[b.uid])
-      .map(b => ({ ...b, label: personLabel(b.uid), phone: showPhone ? state.contacts[b.uid] : "" })),
+      .map(b => ({ ...b, label: personLabel(b.uid), html: personHtml(b.uid), ak: state.directory[b.uid].academy, phone: showPhone ? state.contacts[b.uid] : "" })),
     ...state.guestBookings.filter(g => g.slot === s.id)
       .map(g => { const gc = state.guestContacts[g.id] || {};
-        return { ...g, guest: true, label: `${acad(g.academy).abbr} ${gc.name || g.name || ""}`, phone: showPhone ? (gc.phone || "") : "" }; })
+        const nm = gc.name || g.name || "";
+        return { ...g, guest: true, ak: g.academy, label: `${acad(g.academy).abbr} ${nm}`, html: `${badge(g.academy)}${esc(nm)}`, phone: showPhone ? (gc.phone || "") : "" }; })
   ].sort((a,b) => a.label.localeCompare(b.label,"ko"));
   const term = list.filter(b => b.stop === "terminal");
   const sta = list.filter(b => b.stop === "station");
@@ -894,9 +944,10 @@ function slotCard(s){
   const closed = isClosed(state.date, s);
 
   const canSeeNames = showPhone;
-  const pax = arr => isRider()
-    ? (mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : "")
-    : `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>`;
+  const accOf = arr => ACAD_KEYS.map(k => [k, arr.filter(b => b.ak === k).length]).filter(([,n]) => n)
+    .map(([k,n]) => `${badge(k)}${n}`).join(" ");
+  const pax = arr => `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>${arr.length ? `<small>${accOf(arr)}</small>` : ""}`
+    + (isRider() && mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : "");
 
   const phoneList = () => {
     const order = s.dir === "am" ? [["이천터미널", term], ["이천역", sta]] : [["이천역", sta], ["이천터미널", term]];
@@ -907,12 +958,12 @@ function slotCard(s){
         const ph = b.phone || "";
         const byTitle = b.byName ? ` title="신청: ${esc(b.byName)}"` : "";
         const x = isAdmin() ? `<button class="x" data-act="${b.guest ? "rmGuest" : "rmBook"}" data-id="${esc(b.id)}" aria-label="${esc(b.label)} 신청 삭제"${byTitle}>×</button>` : "";
-        return `<li><span class="pn">${esc(b.label)}${b.guest ? `<em class="g">대리</em>` : ""}</span>${ph ? `<a class="tel" href="tel:${esc(ph.replace(/[^0-9+]/g,""))}">${esc(ph)}</a>` : `<span class="tel none">연락처 없음</span>`}${x}</li>`;
+        return `<li><span class="pn">${b.html}${b.guest ? `<em class="g">대리</em>` : ""}</span>${ph ? `<a class="tel" href="tel:${esc(ph.replace(/[^0-9+]/g,""))}">${esc(ph)}</a>` : `<span class="tel none">연락처 없음</span>`}${x}</li>`;
       }).join("")}</ul></div>`).join("")}</div>`;
   };
   const route = stops(s.dir, c.driverBase).map(name => {
     const arr = name === "이천터미널" ? term : name === "이천역" ? sta : null;
-    const skip = c.run && !isRider() && name === "이천역" && sta.length === 0;
+    const skip = c.run && name === "이천역" && sta.length === 0;
     return `<div class="stop ${arr && (isRider() ? mine && arr.includes(mine) : arr.length) ? "pickup" : ""} ${skip ? "skip" : ""}"><span class="dot"></span><b>${esc(name)}</b>${skip ? "<small>정차 없음</small>" : ""}${arr ? pax(arr) : ""}</div>`;
   }).join("");
 
@@ -944,7 +995,7 @@ function slotCard(s){
     <div class="slot-head">
       <div class="time">${s.time}</div>
       <div class="meta"><span class="driver">${driverLine}</span><span class="sub">${sub}</span></div>
-      <div class="count">${!c.run ? "<b>미운행</b>" : isRider() ? (mine ? `<b>${STOP_SHORT[mine.stop]}</b>내 신청` : "<b>-</b>미신청") : `<b>${list.length}명</b>신청`}</div>
+      <div class="count">${!c.run ? "<b>미운행</b>" : `<b>${list.length}명</b>${isRider() ? (mine ? `내 신청 ${STOP_SHORT[mine.stop]}` : "미신청") : "신청"}`}</div>
     </div>
     ${c.run ? (c.note ? `<p class="note">${esc(c.note)}</p>` : "") : `<p class="off-note">${esc(c.note || "이 편은 운행하지 않아요.")}</p>`}
     <div class="route">${route}</div>
@@ -1043,6 +1094,7 @@ function renderAdminDefaults(force){
 }
 const driverRow = d => `<div class="drow" data-id="${esc(d.id)}">
   <input name="dname" maxlength="20" placeholder="기사님 성함" value="${esc(d.name||"")}" aria-label="기사님 성함">
+  <input name="dphone" inputmode="tel" placeholder="연락처" value="${esc(state.driverPhones[d.id]||"")}" aria-label="기사님 연락처">
   <select name="dbase" aria-label="소속 차량">${ACAD_KEYS.map(k => `<option value="${k}" ${d.base===k?"selected":""}>${esc(acad(k).name)} 차량</option>`).join("")}</select>
   <button class="danger" data-act="rmDriver">삭제</button></div>`;
 function renderDrivers(force){
@@ -1067,7 +1119,7 @@ function renderUsers(){
   $("#pendingNum").hidden = !pending.length; $("#pendingNum").textContent = pending.length;
   $("#pendingRows").innerHTML = pending.map(u => {
     const t = u.createdAt?.toDate?.(); const when = t ? `${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}` : "";
-    return `<tr><td><span class="abbr">${esc(acad(u.academy).abbr)}</span>${esc(acad(u.academy).name)}</td><td>${esc(u.realName)}</td>
+    return `<tr><td>${badge(u.academy)}${esc(acad(u.academy).name)}</td><td>${esc(u.realName)}</td>
       <td>${esc(state.contacts[u.uid]||"")}</td><td>${when}</td>
       <td><button class="primary" data-act="approve" data-uid="${u.uid}">승인</button> <button class="danger" data-act="reject" data-uid="${u.uid}">거절</button></td></tr>`;
   }).join("") || `<tr><td colspan="5">승인을 기다리는 사람이 없어요.</td></tr>`;
@@ -1075,13 +1127,18 @@ function renderUsers(){
   const riders = state.users.filter(u => u.status === "approved" && u.role === "rider")
     .sort((a,b) => (a.academy||"").localeCompare(b.academy||"") || (a.displayName||"").localeCompare(b.displayName||"","ko"));
   $("#userRows").innerHTML = riders.map(u => `<tr>
-      <td><span class="abbr">${esc(acad(u.academy).abbr)}</span>${esc(acad(u.academy).name)}</td>
+      <td>${badge(u.academy)}${esc(acad(u.academy).name)}</td>
       <td>${esc(u.displayName)}</td>
       <td><input data-phone="${u.uid}" value="${esc(state.contacts[u.uid]||"")}" inputmode="tel" aria-label="${esc(u.displayName)} 연락처"> <button data-act="savePhone" data-uid="${u.uid}">저장</button></td>
       <td><button class="danger" data-act="remove" data-uid="${u.uid}">삭제</button></td></tr>`).join("")
     || `<tr><td colspan="4">아직 승인된 탑승자가 없어요.</td></tr>`;
 }
 function renderAll(){
+  const me = state.me, ok = !!me && !me.mustChangePw;
+  $("#landing").hidden = !authReady || !!me;
+  $("#mainArea").hidden = !ok;
+  if (!me) renderPick();
+  renderDriverBar(); renderDeadlineNote();
   renderWho(); renderDate(); renderBoard();
   $("#riderBulk").hidden = !isRider();
   $("#riderNote").hidden = !isRider();
@@ -1108,12 +1165,27 @@ function renderAdmins(){
     <td>${u.super ? "" : `${u.mustChangePw ? "" : `<button data-act="pwReq" data-uid="${u.uid}">변경 요청</button> `}<button class="danger" data-act="rmAdmin" data-uid="${u.uid}">삭제</button>`}</td></tr>`).join("");
 }
 
+/* ===== 기사님 연락처 (로그인한 사람만) ===== */
+function renderDeadlineNote(){
+  const m = Number(state.config.deadlineMin) || 0;
+  const h = Math.floor(m / 60), mm = m % 60;
+  const when = m > 0 ? `출발 ${h ? `${h}시간` : ""}${h && mm ? " " : ""}${mm ? `${mm}분` : ""} 전까지` : "출발 시각 전까지";
+  $("#deadlineNote").textContent = `탑승 신청과 취소는 ${when}만 가능해요. 마감 이후에 타거나 못 타게 되면 꼭 카카오톡방으로 알려 주세요.`;
+}
+function renderDriverBar(){
+  const bar = $("#driverBar");
+  const list = state.config.drivers.filter(d => state.driverPhones[d.id]);
+  bar.hidden = !state.me || !list.length;
+  bar.innerHTML = `<b>기사님 연락처</b>` + list.map(d => { const ph = state.driverPhones[d.id];
+    return `<span class="dp">${badge(d.base)}${esc(d.name)} <a href="tel:${esc(ph.replace(/[^0-9+]/g,""))}">${esc(ph)}</a></span>`; }).join("");
+}
+
 /* ===== 구독 ===== */
 function subscribePublic(){
   if (!CONFIGURED) return;
   onSnapshot(dref("config","site"), s => {
     state.config = mergeConfig(s.exists() ? s.data() : {});
-    renderWho(); renderBoard();
+    renderWho(); renderBoard(); renderDeadlineNote();
     if (isAdmin()){ renderLeaveDrivers(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
     if ($("#loginDlg").open && !$("#lStep1").hidden) renderPick();
   }, fail);
@@ -1127,14 +1199,15 @@ function subscribePublic(){
     if ($("#loginDlg").open && loginMode === "admin") renderNames();
   }, fail);
 }
+const canView = () => !!state.me && !state.me.mustChangePw;
+let authReady = false, unsubDriverPhones = null;
 function subscribeDate(){
-  unsubDay?.(); unsubBook?.();
-  if (!CONFIGURED) return;
+  unsubDay?.(); unsubBook?.(); unsubGuest?.(); unsubDay = unsubBook = unsubGuest = null;
+  if (!CONFIGURED || !canView()) return;
   unsubDay = onSnapshot(dref("days",state.date), s => { state.day = s.exists() ? s.data() : {}; state.dayReady = true; renderBoard(); renderAdminDay(); }, fail);
   unsubBook = onSnapshot(query(col("bookings"), where("date","==",state.date)), s => {
     state.bookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderBoard();
   }, fail);
-  unsubGuest?.();
   unsubGuest = onSnapshot(query(col("guestBookings"), where("date","==",state.date)), s => {
     state.guestBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderBoard();
   }, fail);
@@ -1152,13 +1225,21 @@ function subscribeGuestContacts(){
 let contactsRetry = null;
 function clearRoleSubs(){
   clearTimeout(contactsRetry); contactsRetry = null; state.contactsErr = false;
-  [unsubContacts, unsubUsers, unsubMine, unsubGC, unsubLogs].forEach(f => f?.());
+  [unsubContacts, unsubUsers, unsubMine, unsubGC, unsubLogs, unsubDriverPhones].forEach(f => f?.());
+  unsubDriverPhones = null; state.driverPhones = {};
+  [unsubDay, unsubBook, unsubGuest].forEach(f => f?.()); unsubDay = unsubBook = unsubGuest = null;
+  unsubRange.forEach(f => f()); unsubRange = []; ++rangeToken;
+  state.day = {}; state.bookings = []; state.guestBookings = []; state.rDays = {}; state.rBookings = []; state.rGuests = [];
   unsubContacts = unsubUsers = unsubMine = unsubGC = unsubLogs = null; state.guestContacts = {}; state.logs = [];
   state.contacts = {}; state.users = []; state.myBookings = [];
 }
 function attachRoleSubs(){
   clearRoleSubs();
   const me = state.me; if (!me || me.mustChangePw) return;
+  subscribeDate(); subscribeRange();
+  unsubDriverPhones = onSnapshot(dref("private","drivers"), s => {
+    state.driverPhones = s.exists() ? (s.data().phones || {}) : {}; renderDriverBar(); renderDrivers();
+  }, e => console.error(e));
   if (me.role === "admin" || me.role === "driver"){
     let tries = 0;
     const subContacts = () => {
@@ -1203,7 +1284,7 @@ function subscribeRange(){
   unsubRange.forEach(f => f()); unsubRange = [];
   state.rDays = {}; state.rBookings = []; state.rGuests = [];
   const token = ++rangeToken;
-  if (!CONFIGURED || state.view === "day") return;
+  if (!CONFIGURED || !canView() || state.view === "day") return;
   const [a, b] = rangeOf();
   const qDays = query(col("days"), where(documentId(), ">=", a), where(documentId(), "<=", b));
   const qBook = query(col("bookings"), where("date", ">=", a), where("date", "<=", b));
@@ -1257,7 +1338,7 @@ $("#board").addEventListener("click", e => {
 /* ===== 로그인 ===== */
 let loginMode = null, loginAcad = null, loginUid = null;
 function renderPick(){
-  $("#lPick").innerHTML = ACAD_KEYS.map(k => `<button data-pick="${k}">${esc(acad(k).name)}<small>${esc(acad(k).abbr)}</small></button>`).join("")
+  $("#landPick").innerHTML = $("#lPick").innerHTML = ACAD_KEYS.map(k => `<button data-pick="${k}"><span>${badge(k)}${esc(acad(k).name)}</span><small>직원, 조교</small></button>`).join("")
     + `<button data-pick="driver">기사님<small>비밀번호만 입력</small></button>`
     + `<button data-pick="admin">관리자<small>이름 선택</small></button>`;
 }
@@ -1293,6 +1374,12 @@ function goStep2(mode){
   (mode === "adminId" ? $("#lId") : mode === "driver" ? $("#lPw") : $("#lSearch")).focus();
 }
 $("#lPick").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) goStep2(b.dataset.pick); });
+$("#landPick").addEventListener("click", e => {
+  const b = e.target.closest("[data-pick]"); if (!b) return;
+  if (!$("#loginDlg").open) $("#loginDlg").showModal();
+  goStep2(b.dataset.pick);
+});
+$("#signBtn2").onclick = () => openSignup();
 $("#lNames").addEventListener("click", e => { const b = e.target.closest("[data-name]"); if (!b) return; loginUid = b.dataset.name; renderNames(); $("#lPw").focus(); });
 $("#lSearch").addEventListener("input", renderNames);
 $("#lBack").onclick = openLogin;
@@ -1397,6 +1484,7 @@ $("#pGo").onclick = async () => {
 
 onAuthStateChanged(auth, user => {
   if (signingUp) return;
+  authReady = true;
   document.querySelectorAll("dialog[open]").forEach(d => { if (!["loginDlg","signDlg"].includes(d.id)) d.close(); });
   unsubMe?.(); unsubMe = null; clearRoleSubs(); subKey = "";
   state.me = null;
@@ -1799,11 +1887,19 @@ $("#addDriverRow").onclick = () => {
   el.dataset.dirty = "1"; el.querySelector(".drow:last-child input").focus();
 };
 $("#saveDrivers").onclick = async () => {
-  const drivers = [...document.querySelectorAll("#driversForm .drow")].map(r => ({
-    id: r.dataset.id, name: r.querySelector("[name=dname]").value.trim(), base: r.querySelector("[name=dbase]").value
+  const rows = [...document.querySelectorAll("#driversForm .drow")].map(r => ({
+    id: r.dataset.id, name: r.querySelector("[name=dname]").value.trim(), base: r.querySelector("[name=dbase]").value,
+    rawPhone: r.querySelector("[name=dphone]").value.trim()
   })).filter(d => d.name);
+  const bad = rows.find(d => d.rawPhone && !normPhone(d.rawPhone));
+  if (bad) return toast(`${bad.name} 기사님 연락처를 010-0000-0000 형식으로 입력해 주세요`);
+  const drivers = rows.map(({ id, name, base }) => ({ id, name, base }));
+  const phones = Object.fromEntries(rows.filter(d => d.rawPhone).map(d => [d.id, normPhone(d.rawPhone)]));
   try {
-    await setDoc(dref("config","site"), { drivers }, { merge:true });
+    const batch = writeBatch(db);
+    batch.set(dref("config","site"), { drivers }, { merge:true });
+    batch.set(dref("private","drivers"), { phones });
+    await batch.commit();
     $("#driversForm").dataset.dirty = ""; toast("기사님 명단을 저장했어요");
   } catch(e){ fail(e); }
 };
