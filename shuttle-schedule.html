@@ -99,12 +99,14 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .dbar .dp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .dbar a{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px dashed var(--muted)}
 /* 2주 표: 모든 줄 같은 높이, 학원별 인원 */
-.range-table tbody tr{height:60px}
+.range-table tbody tr{height:78px}
 .range-table td .acc{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-top:2px;font-size:12px;white-space:nowrap}
 .range-table td .acc > span{display:inline-flex;align-items:center;white-space:nowrap}
 .range-table td .acc b{display:inline;font-size:13px;margin-right:1px}
 .range-table td .acc .t{color:var(--muted);display:inline}
-.range-table td .acc .z{opacity:.45}
+.range-table td .acc .z,.range-table td .stp .z{opacity:.45}
+.range-table td .stp{display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap;margin-top:1px}
+.range-table td .stp b{display:inline;font-size:12px;color:var(--ink);margin:0 1px 0 3px}
 .plist{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px}
 .prow{display:flex;align-items:flex-start;gap:8px;min-height:34px;background:var(--bg);border-radius:8px;padding:6px 8px}
 .prow .ph{flex:none;display:inline-flex;align-items:center;gap:2px;padding-top:4px;font-size:13px}
@@ -118,7 +120,7 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .range-table td .tl{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .range-table td .tl .drv{margin:0}
 .range-table td.my .mytag{font-size:11px;font-weight:700;color:var(--on-c);background:var(--c);border-radius:4px;padding:0 5px;line-height:1.6}
-.range-table tbody th{height:60px}
+.range-table tbody th{height:78px}
 .range-table td .none0{color:var(--off)}
 .drv .bus{font-size:11px;margin-right:1px}
 .drv i.car{border:1px solid currentColor;background:transparent !important}
@@ -314,10 +316,12 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .range-table thead th:first-child,.range-table tbody th{width:64px}
   .range-table td em{font-size:10px}
   .range-table td em .lg{display:none}
-  .range-table tbody tr{height:78px}
-  .range-table tbody th{height:78px}
+  .range-table tbody tr{height:88px}
+  .range-table tbody th{height:88px}
   .range-table td .acc{flex-direction:column;gap:1px;font-size:10px;letter-spacing:-.02em}
-  .range-table td .acc .t{display:none}
+  .range-table td .acc .t,.range-table td .stp .t{display:none}
+  .range-table td .stp{gap:5px;font-size:10px}
+  .range-table td .stp b{font-size:10px;margin:0 0 0 1px}
   .range-table td .acc .ab{font-size:9px;min-width:13px;padding:0 2px;margin-right:2px}
   .range-table td .acc b{font-size:11px}
   .range-table td.my .mytag .lg{display:none}
@@ -890,7 +894,7 @@ function renderTwoWeeks(){
       const acc = ACAD_KEYS.map(k => { const n = c.by[k].n;
         return `<span class="${n ? "" : "z"}">${badge(k)}<b>${n}</b><span class="t">명</span></span>`; }).join("");
       const mytag = c.mine ? `<span class="mytag">내 ${STOP_SHORT[c.mine.stop]}${closed ? "<span class=\"lg\"> 마감</span>" : ""}</span>` : "";
-      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"${c.mine ? ` title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"` : ""}><div class="tl">${drv}${mytag}</div><div class="acc">${acc}</div></td>`;
+      return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"${c.mine ? ` title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"` : ""}><div class="tl">${drv}${mytag}</div><div class="acc">${acc}</div><div class="stp"><span class="${c.t ? "" : "z"}">터<b>${c.t}</b><span class="t">명</span></span><span class="${c.st ? "" : "z"}">역<b>${c.st}</b><span class="t">명</span></span></div></td>`;
     }).join("");
     /* 하루 4편 모두 미운행이면 한 칸으로 합침 (탑승자에게 취소할 신청이 남아 있으면 칸별로 표시) */
     const offAll = SLOTS.every(s => !slotCfgFrom(state.rDays[cur], s.id).run);
@@ -906,7 +910,7 @@ function renderTwoWeeks(){
   $("#board").innerHTML = `<div class="range-wrap"><table class="range-table">
     <thead><tr><th style="text-align:left;padding-left:12px">날짜</th>${SLOTS.map(s => `<th class="${s.dir}">${s.time}<small>${s.dir === "am" ? "출근" : "퇴근"}</small></th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>
-    <p class="desc" style="margin-top:8px">${isRider() ? "색칠된 칸이 내 신청이에요. 칸을 누르면 수정하거나 취소할 수 있어요.<br>" : ""}숫자는 학원별 탑승 인원이에요.<br>🚌 표시는 그 편을 운행하는 차량이고, ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
+    <p class="desc" style="margin-top:8px">${isRider() ? "색칠된 칸이 내 신청이에요. 칸을 누르면 수정하거나 취소할 수 있어요.<br>" : ""}윗줄은 학원별 인원, 아랫줄은 터미널과 이천역 인원이에요.<br>🚌 표시는 그 편을 운행하는 차량이고, ${ACAD_KEYS.map(k => `<b>${esc(acad(k).abbr)}</b>는 ${esc(acad(k).name)} 차량`).join(", ")}이에요. 출근차는 터미널에서 출발해 차량 소속 학원에 마지막으로 도착하고, 퇴근차는 차량 소속 학원에서 먼저 출발해요.<br>${isRider() ? "칸을 누르면 바로 신청하거나 수정할 수 있어요. 날짜를 누르면 그날의 노선을 볼 수 있어요." : "날짜를 누르면 그날의 노선과 명단을 볼 수 있어요."}</p>`;
 }
 function renderMonth(){
   const [a, b] = rangeOf(); const t0 = today();
