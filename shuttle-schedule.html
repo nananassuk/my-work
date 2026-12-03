@@ -893,7 +893,7 @@ function renderTwoWeeks(){
       const tap = rider && !closed ? ` tap" data-act="cellEdit" data-date="${cur}" data-slot="${s.id}` : "";
       const acc = ACAD_KEYS.map(k => { const n = c.by[k].n;
         return `<span class="${n ? "" : "z"}">${badge(k)}<b>${n}</b><span class="t">명</span></span>`; }).join("");
-      const mytag = c.mine ? `<span class="mytag">내 ${STOP_SHORT[c.mine.stop]}${closed ? "<span class=\"lg\"> 마감</span>" : ""}</span>` : "";
+      const mytag = c.mine ? `<span class="mytag">${STOP_SHORT[c.mine.stop]}${closed ? "<span class=\"lg\"> 마감</span>" : ""}</span>` : "";
       return `<td class="${s.dir} ${c.mine ? "my" : ""}${tap}"${c.mine ? ` title="${closed ? "마감됐어요" : "눌러서 수정, 취소"}"` : ""}><div class="tl">${drv}${mytag}</div><div class="acc">${acc}</div><div class="stp"><span class="${c.t ? "" : "z"}">터<b>${c.t}</b><span class="t">명</span></span><span class="${c.st ? "" : "z"}">역<b>${c.st}</b><span class="t">명</span></span></div></td>`;
     }).join("");
     /* 하루 4편 모두 미운행이면 한 칸으로 합침 (탑승자에게 취소할 신청이 남아 있으면 칸별로 표시) */
