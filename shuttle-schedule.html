@@ -1203,14 +1203,15 @@ function renderSchedNote(){
   const now = monthOf(today());
   const open = state.config.openMonths.filter(m => m >= now).sort();
   $("#schedNote").innerHTML = `<b>신청 가능한 달: ${open.length ? open.map(monthName).join(", ") : "아직 없음"}</b><br>
-    기사님 운행 스케줄은 보통 전월 10~20일 사이에 다음 달 것이 확정돼 올라가고, 확정된 달만 신청할 수 있어요.
-    학원 일정에 따라 운행이 바뀔 수 있어요. 변경은 최소 1주일 전에 이곳에 공지하고, 그러지 못한 경우 카카오톡방으로 안내해요.`;
+    · 다음 달 스케줄은 매월 10~20일 사이에 확정돼요.<br>
+    · 확정된 달만 신청할 수 있어요.<br>
+    · 운행이 바뀌면 1주일 전까지 이곳에 공지하고, 급한 변경은 단톡방으로 알려드려요.`;
 }
 function renderDeadlineNote(){
   const m = Number(state.config.deadlineMin) || 0;
   const h = Math.floor(m / 60), mm = m % 60;
   const when = m > 0 ? `출발 ${h ? `${h}시간` : ""}${h && mm ? " " : ""}${mm ? `${mm}분` : ""} 전까지` : "출발 시각 전까지";
-  $("#deadlineNote").textContent = `탑승 신청과 취소는 ${when}만 가능해요. 마감 이후에 타거나 못 타게 되면 꼭 카카오톡방으로 알려 주세요.`;
+  $("#deadlineNote").textContent = `탑승 신청과 취소는 ${when}만 가능해요. 마감 이후 변동사항이 생기면 꼭! 단톡방에 알려주세요.`;
 }
 function renderDriverBar(){
   const bar = $("#driverBar");
