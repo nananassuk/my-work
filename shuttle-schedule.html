@@ -27,6 +27,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
+.status-on{color:var(--ok);font-weight:500}
 .plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .plist .pg h4{margin:0 0 6px;font-size:14px}
 .plist .pg h4 b{color:var(--c)}
@@ -48,20 +49,6 @@
 .range-table td.alloff span{color:var(--muted);font-size:12px;margin-left:6px}
 .sat-c{color:var(--sat) !important} .sun-c{color:var(--sun) !important}
 .section.first{margin-top:24px}
-.mylist{list-style:none;margin:0;padding:0}
-.mylist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.mylist li:first-child{border-top:0;padding-top:0}
-.mylist .md{flex:none;width:64px;font-weight:700;font-size:15px;line-height:1.25}
-.mylist .md small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.mylist li.sat .md{color:var(--sat)} .mylist li.sun .md{color:var(--sun)}
-.mylist .mi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.mylist .trip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mylist .trip b{font-variant-numeric:tabular-nums}
-.mylist .trip.am b{color:var(--am)} .mylist .trip.pm b{color:var(--pm)}
-.mylist .trip.off span{color:var(--off);text-decoration:line-through}
-.mylist .trip em{font-style:normal;font-size:12px;color:var(--danger)}
-.mylist .trip button{font-size:13px;padding:5px 10px;color:var(--danger)}
-.mylist .empty{color:var(--muted);font-size:14px;display:block;border:0;padding:0}
 .stop .cnt{display:block;margin-top:8px;font-size:13px;font-weight:700}
 .stop .cnt.zero{display:none}
 .range-table td small.sm{display:none}
@@ -145,6 +132,8 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .mday .mg i.off{background:transparent;color:var(--off);text-decoration:line-through}
 .mday .mg i.my{box-shadow:0 0 0 2px var(--ink) inset;font-weight:700}
 .mblank{min-height:86px}
+.mday.alloff{background:var(--bg)}
+.mday .moff{margin-top:auto;text-align:center;font-size:12px;color:var(--off);font-weight:500;padding-bottom:4px}
 @media (max-width:640px){ .mday{min-height:72px;padding:4px} .mblank{min-height:72px} .mday .mg i{font-size:11px} .tabs button{padding:7px 12px} }
 
 .notice{background:var(--surface);border:1px solid var(--danger);border-radius:12px;padding:14px 16px;margin:16px 0;color:var(--danger)}
@@ -181,10 +170,7 @@ table.range-table{min-width:0;font-size:14px;table-layout:fixed;width:100%}
 .pax{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .pax li{background:var(--soft);border-radius:6px;padding:4px 6px;font-size:13px;word-break:keep-all}
 .pax li.self{box-shadow:0 0 0 2px var(--c) inset;font-weight:700}
-.pax a{display:block;font-size:12px;color:var(--muted);text-decoration:none;font-variant-numeric:tabular-nums}
-.pax a:hover{color:var(--ink);text-decoration:underline}
-.pax em.g,.plist em.g{font-style:normal;font-size:11px;border:1px solid var(--muted);border-radius:4px;padding:0 3px;margin-left:4px;color:var(--muted);vertical-align:1px}
-.pax button.x{border:0;background:none;padding:0 3px;margin-left:2px;color:var(--danger);font-size:15px;line-height:1}
+.plist em.g{font-style:normal;font-size:11px;border:1px solid var(--muted);border-radius:4px;padding:0 3px;margin-left:4px;color:var(--muted);vertical-align:1px}
 dialog.wide{width:min(94vw,720px)}
 
 .mine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
@@ -229,6 +215,7 @@ fieldset.am legend{color:var(--am)} fieldset.pm legend{color:var(--pm)}
 .seg label{position:relative;margin:0}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--ink)}
+.seg input:disabled + span{opacity:.4;cursor:not-allowed;text-decoration:line-through}
 .seg input:checked + span{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .seg input:focus-visible + span{outline:3px solid var(--am);outline-offset:2px}
 .slot-checks{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 12px}
@@ -297,7 +284,6 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .range-table td small.sm{font-size:10px}
   .drv{font-size:10px}
   .drv .nm{display:none}
-  .pax a{white-space:nowrap;font-size:10px;letter-spacing:-.03em}
   .pax li{padding:3px 2px}
   .stop{padding:0 1px}
   .range-table td small.sm{display:block}
@@ -317,7 +303,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
     <div class="who" id="who"></div>
   </div>
 
-  <div id="setupNotice" class="notice" hidden>Firebase 설정값이 비어 있어요. index.html 안의 firebaseConfig를 실제 프로젝트 값으로 바꿔 주세요.</div>
+  <div id="setupNotice" class="notice" hidden>Firebase 설정값이 비어 있어요. shuttle-schedule.html 안의 firebaseConfig를 실제 프로젝트 값으로 바꿔 주세요.</div>
 
 
   <div class="datebar" id="boardTop">
@@ -398,7 +384,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
     <div class="panel" id="superPanel" hidden>
       <h3>관리자 계정</h3>
-      <p class="desc">최고 관리자만 볼 수 있어요. 성명과 연락처로 만들면 관리자 로그인 목록에 이름이 올라가요. 처음 비밀번호는 <b>휴대폰 번호 끝 4자리</b>이고, 본인이 상단 "비밀번호 변경"에서 바꿀 수 있어요.</p>
+      <p class="desc">최고 관리자만 볼 수 있어요. 성명과 연락처로 만들면 관리자 로그인 목록에 이름이 올라가요. 처음 비밀번호는 <b>휴대폰 번호 끝 4자리</b>이고, 처음 로그인하면 <b>반드시 새 비밀번호로 바꿔야</b> 관리 화면을 쓸 수 있어요. 이미 만든 관리자는 "변경 요청"을 누르면 다음 로그인 때 바꾸게 돼요.</p>
       <div class="grid-form">
         <label>성명<input id="mName" maxlength="20" autocomplete="off"></label>
         <label>연락처<input id="mPhone" inputmode="tel" placeholder="010-0000-0000"></label>
@@ -614,9 +600,9 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 <!-- 비밀번호 변경 -->
 <dialog id="pwDlg">
   <h3 id="pTitle">비밀번호 변경</h3>
-  <p class="desc" id="pDesc" hidden>처음 받은 임시 비밀번호는 최고 관리자도 알고 있어요. 본인만 아는 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.</p>
+  <p class="desc" id="pDesc" hidden>관리자는 전 직원 연락처를 볼 수 있어서, 처음 비밀번호(휴대폰 끝 4자리)를 본인만 아는 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.</p>
   <label>현재 비밀번호<input id="pCur" type="password" autocomplete="current-password"></label>
-  <label>새 비밀번호 (4자리 이상, 숫자만 써도 돼요)<input id="pNew" type="password" inputmode="numeric" autocomplete="new-password"></label>
+  <label>새 비밀번호 (4자리 이상, 숫자만 써도 돼요)<input id="pNew" type="password" autocomplete="new-password"></label>
   <label>새 비밀번호 확인<input id="pNew2" type="password" autocomplete="new-password"></label>
   <p class="err" id="pErr"></p>
   <div class="row-actions"><button id="pCancel">닫기</button><button class="primary" id="pGo">비밀번호 변경</button></div>
@@ -627,7 +613,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, deleteUser, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, documentId, onSnapshot, writeBatch, serverTimestamp, addDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, documentId, onSnapshot, writeBatch, serverTimestamp, addDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== 1. Firebase 설정: 콘솔 > 프로젝트 설정 > 내 앱에서 복사해 붙여 넣으세요 ===== */
 const firebaseConfig = {
@@ -699,7 +685,7 @@ const state = {
 };
 let unsubDay, unsubBook, unsubGuest, unsubGC, unsubLogs, unsubMe, unsubContacts, unsubUsers, unsubMine, subKey = "", signingUp = false;
 
-function fail(e){ console.error(e); toast(e?.code === "permission-denied" ? "권한이 없어요. 관리자에게 문의해 주세요." : "처리하지 못했어요. 잠시 후 다시 시도해 주세요."); }
+function fail(e){ console.error(e); toast(e?.code === "permission-denied" ? "마감됐거나 권한이 없어요. 새로고침 후 다시 확인해 주세요." : "처리하지 못했어요. 잠시 후 다시 시도해 주세요."); }
 const bookingId = (date, slot, uid) => `${date}_${slot}_${uid}`;
 const isRider = () => state.me?.role === "rider";
 const isAdmin = () => state.me?.role === "admin" && !state.me.mustChangePw;
@@ -849,10 +835,12 @@ function renderMonth(){
       if (isRider()) return c.mine ? `<i class="${s.dir} my" title="${s.time} ${STOP_SHORT[c.mine.stop]}">${c.mine.stop === "terminal" ? "터" : "역"}</i>` : `<i class="mt">-</i>`;
       return `<i class="${s.dir} ${c.mine ? "my" : ""}" title="${s.time} ${c.n}명">${c.n}</i>`;
     }).join("");
-    days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${weCls(w)}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span><span class="mg">${cells}</span></button>`);
+    const offAll = SLOTS.every(s => !rangeCount(cur, s.id).run);
+    const body = offAll ? `<span class="moff">미운행</span>` : `<span class="mg">${cells}</span>`;
+    days.push(`<button class="mday ${cur === t0 ? "today" : ""} ${weCls(w)} ${offAll ? "alloff" : ""}" data-goto="${cur}" aria-label="${fmtDate(cur)} 상세 보기"><span class="dn">${d.getDate()}</span>${body}</button>`);
   }
   $("#board").innerHTML = `<div class="month-bar">
-      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; ${isRider() ? "터, 역은 내 신청 위치" : "숫자는 신청 인원"}, 취소선은 미운행</span>
+      <span><span class="lg-am">윗줄 출근</span> 07:30, 09:30 &nbsp; <span class="lg-pm">아랫줄 퇴근</span> 17:00, 19:00 &nbsp; ${isRider() ? "터, 역은 내 신청 위치" : "숫자는 신청 인원"}, 취소선은 그 시간만 미운행</span>
       <button id="monthRefresh">${state.monthLoading ? "불러오는 중..." : "새로고침"}</button>
     </div>
     <div class="month">${heads}${blanks}${days.join("")}</div>
@@ -866,7 +854,8 @@ function slotCard(s){
     ...state.bookings.filter(b => b.slot === s.id && state.directory[b.uid])
       .map(b => ({ ...b, label: personLabel(b.uid), phone: showPhone ? state.contacts[b.uid] : "" })),
     ...state.guestBookings.filter(g => g.slot === s.id)
-      .map(g => ({ ...g, guest: true, label: `${acad(g.academy).abbr} ${g.name}`, phone: showPhone ? state.guestContacts[g.id] : "" }))
+      .map(g => { const gc = state.guestContacts[g.id] || {};
+        return { ...g, guest: true, label: `${acad(g.academy).abbr} ${gc.name || g.name || ""}`, phone: showPhone ? (gc.phone || "") : "" }; })
   ].sort((a,b) => a.label.localeCompare(b.label,"ko"));
   const term = list.filter(b => b.stop === "terminal");
   const sta = list.filter(b => b.stop === "station");
@@ -874,17 +863,9 @@ function slotCard(s){
   const closed = isClosed(state.date, s);
 
   const canSeeNames = showPhone;
-  const pax = arr => canSeeNames ? `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>`
-    : !canSeeNames
-    ? (isRider() ? (mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : "")
-      : `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>`)
-    : arr.length ? `<ul class="pax">${arr.map(b => {
-    const ph = b.phone || "";
-    const byTitle = b.byName ? ` title="신청: ${esc(b.byName)}"` : "";
-    const tag = (b.guest ? `<em class="g">대리</em>` : "")
-      + (isAdmin() ? `<button class="x" data-act="${b.guest ? "rmGuest" : "rmBook"}" data-id="${esc(b.id)}" aria-label="${esc(b.label)} 신청 삭제"${byTitle}>×</button>` : "");
-    return `<li class="${me && !b.guest && b.uid===me.uid ? "self" : ""}">${esc(b.label)}${tag}${ph ? `<a href="tel:${esc(ph.replace(/[^0-9+]/g,""))}">${esc(ph)}</a>` : ""}</li>`;
-  }).join("")}</ul>` : "";
+  const pax = arr => isRider()
+    ? (mine && arr.includes(mine) ? `<ul class="pax"><li class="self">내 신청</li></ul>` : "")
+    : `<span class="cnt ${arr.length ? "" : "zero"}">${arr.length}명</span>`;
 
   const phoneList = () => {
     const order = s.dir === "am" ? [["이천터미널", term], ["이천역", sta]] : [["이천역", sta], ["이천터미널", term]];
@@ -911,11 +892,12 @@ function slotCard(s){
   let controls = "";
   if (isRider()){
     const lbl = s.dir === "am" ? "탑승 위치" : "하차 위치";
-    if (!c.run) controls = `<p class="hint">${mine ? "미운행으로 바뀌었어요. 다른 편을 이용해 주세요." : "미운행이라 신청할 수 없어요."}</p>`;
+    if (!c.run) controls = `<p class="hint">${mine ? "미운행으로 바뀌었어요. 다른 편을 이용해 주세요." : "미운행이라 신청할 수 없어요."}</p>${mine && !closed ? `<button class="ghost" data-act="cancel" data-slot="${s.id}">신청 취소</button>` : ""}`;
     else if (closed) controls = `<p class="hint">신청이 마감됐어요.${mine ? ` 내 신청: ${STOP_NAME[mine.stop]}` : ""}</p>`;
     else {
       const dl = new Date(deadlineAt(state.date, s));
-      const dlText = Number(state.config.deadlineMin) > 0 ? `<span class="deadline">${pad(dl.getHours())}:${pad(dl.getMinutes())} 마감</span>` : "";
+      const dlDay = ymd(dl) === state.date ? "" : ymd(dl) === addDays(state.date, -1) ? "전날 " : `${dl.getMonth()+1}/${dl.getDate()} `;
+      const dlText = Number(state.config.deadlineMin) > 0 ? `<span class="deadline">${dlDay}${pad(dl.getHours())}:${pad(dl.getMinutes())} 마감</span>` : "";
       controls = `<span class="lbl">${lbl}</span>
         <button data-act="book" data-slot="${s.id}" data-stop="terminal" class="${mine?.stop==="terminal"?"on":""}" aria-pressed="${mine?.stop==="terminal"}">이천터미널</button>
         <button data-act="book" data-slot="${s.id}" data-stop="station" class="${mine?.stop==="station"?"on":""}" aria-pressed="${mine?.stop==="station"}">이천역</button>
@@ -1000,6 +982,8 @@ function driverOptions(selected, firstLabel){
 }
 function renderAdminDay(force){
   if (!isAdmin()) return;
+  $("#saveDay").disabled = !state.dayReady;
+  $("#saveDay").textContent = state.dayReady ? "이 날짜 저장" : "불러오는 중이에요...";
   $("#adminDayTitle").textContent = `${fmtDate(state.date)} 운행 설정`;
   paint($("#dayForm"), SLOTS.map(s => {
     const d = state.day.slots?.[s.id] || {};
@@ -1043,6 +1027,7 @@ function renderDriverPwState(){
 }
 function renderUsers(){
   if (!isAdmin()) return;
+  if (document.activeElement?.closest?.("#userRows")) return;
   const pending = state.users.filter(u => u.status === "pending").sort((a,b) => tsMs(a.createdAt) - tsMs(b.createdAt));
   $("#pendingNum").hidden = !pending.length; $("#pendingNum").textContent = pending.length;
   $("#pendingRows").innerHTML = pending.map(u => {
@@ -1085,7 +1070,7 @@ function renderAdmins(){
   $("#adminRows").innerHTML = admins.map(u => `<tr>
     <td>${esc(u.realName || "관리자")}</td><td>${esc(state.contacts[u.uid]||"")}</td>
     <td>${u.super ? '<span class="status-on">최고 관리자</span>' : u.mustChangePw ? '<span style="color:var(--am);font-weight:500">비밀번호 변경 전</span>' : '<span class="status-on">사용 중</span>'}</td>
-    <td>${u.super ? "" : `<button class="danger" data-act="rmAdmin" data-uid="${u.uid}">삭제</button>`}</td></tr>`).join("");
+    <td>${u.super ? "" : `${u.mustChangePw ? "" : `<button data-act="pwReq" data-uid="${u.uid}">변경 요청</button> `}<button class="danger" data-act="rmAdmin" data-uid="${u.uid}">삭제</button>`}</td></tr>`).join("");
 }
 
 /* ===== 구독 ===== */
@@ -1110,7 +1095,7 @@ function subscribePublic(){
 function subscribeDate(){
   unsubDay?.(); unsubBook?.();
   if (!CONFIGURED) return;
-  unsubDay = onSnapshot(dref("days",state.date), s => { state.day = s.exists() ? s.data() : {}; renderBoard(); renderAdminDay(); }, fail);
+  unsubDay = onSnapshot(dref("days",state.date), s => { state.day = s.exists() ? s.data() : {}; state.dayReady = true; renderBoard(); renderAdminDay(); }, fail);
   unsubBook = onSnapshot(query(col("bookings"), where("date","==",state.date)), s => {
     state.bookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderBoard();
   }, fail);
@@ -1126,10 +1111,12 @@ function subscribeGuestContacts(){
   const me = state.me;
   if (!CONFIGURED || !me || me.mustChangePw || !(me.role === "admin" || me.role === "driver")) return;
   unsubGC = onSnapshot(query(col("guestContacts"), where("date","==",state.date)), s => {
-    state.guestContacts = {}; s.forEach(d => state.guestContacts[d.id] = d.data().phone || ""); renderBoard();
+    state.guestContacts = {}; s.forEach(d => state.guestContacts[d.id] = { name: d.data().name || "", phone: d.data().phone || "" }); renderBoard();
   }, fail);
 }
+let contactsRetry = null;
 function clearRoleSubs(){
+  clearTimeout(contactsRetry); contactsRetry = null; state.contactsErr = false;
   [unsubContacts, unsubUsers, unsubMine, unsubGC, unsubLogs].forEach(f => f?.());
   unsubContacts = unsubUsers = unsubMine = unsubGC = unsubLogs = null; state.guestContacts = {}; state.logs = [];
   state.contacts = {}; state.users = []; state.myBookings = [];
@@ -1140,13 +1127,14 @@ function attachRoleSubs(){
   if (me.role === "admin" || me.role === "driver"){
     let tries = 0;
     const subContacts = () => {
+      contactsRetry = null;
       unsubContacts = onSnapshot(col("contacts"), s => {
         state.contactsErr = false;
         state.contacts = {}; s.forEach(d => state.contacts[d.id] = d.data().phone || "");
         renderBoard(); renderUsers(); renderAdmins();
       }, e => {
         console.error(e);
-        if (e?.code === "permission-denied" && tries++ < 3) return setTimeout(subContacts, 1500);
+        if (e?.code === "permission-denied" && tries++ < 3){ contactsRetry = setTimeout(subContacts, 1500); return; }
         state.contactsErr = true; renderBoard();
       });
     };
@@ -1203,6 +1191,7 @@ function subscribeRange(){
 }
 function setDate(s){
   if (!s) return; state.date = s;
+  state.day = {}; state.bookings = []; state.guestBookings = []; state.dayReady = false;
   renderDate(); renderBoard(); renderAdminDay(true); subscribeDate(); subscribeRange();
 }
 function setView(v, date){
@@ -1261,8 +1250,9 @@ function goStep2(mode){
   $("#lSearchWrap").hidden = !isList; $("#lNames").hidden = !isList;
   $("#lIdToggleWrap").hidden = mode !== "admin";
   $("#lIdWrap").hidden = mode !== "adminId";
-  $("#lPw").inputMode = mode === "adminId" ? "text" : "numeric";
-  $("#lPw").classList.toggle("big-pw", mode !== "adminId");
+  const numericPw = isAcad || mode === "driver";
+  $("#lPw").inputMode = numericPw ? "numeric" : "text";
+  $("#lPw").classList.toggle("big-pw", numericPw);
   $("#lPw").placeholder = isAcad ? "휴대폰 번호 끝 4자리" : mode === "driver" ? "기사님 비밀번호" : "비밀번호";
   if (isList) renderNames();
   (mode === "adminId" ? $("#lId") : mode === "driver" ? $("#lPw") : $("#lSearch")).focus();
@@ -1324,8 +1314,10 @@ $("#sGo").onclick = async () => {
   try {
     const email = `u${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}@${ID_DOMAIN}`;
     cred = await createUserWithEmailAndPassword(auth, email, fbPw(pw));
-    await setDoc(dref("users",cred.user.uid), { realName:name, academy, status:"pending", role:"rider", email, createdAt: serverTimestamp() });
-    await setDoc(dref("contacts",cred.user.uid), { phone });
+    const sb = writeBatch(db);
+    sb.set(dref("users",cred.user.uid), { realName:name, academy, status:"pending", role:"rider", email, createdAt: serverTimestamp() });
+    sb.set(dref("contacts",cred.user.uid), { phone });
+    await sb.commit();
     await signOut(auth);
     ["#sName","#sPhone"].forEach(s => $(s).value = "");
     $("#sDoneText").textContent = `관리자가 승인하면 로그인에서 "${acad(academy).name}"을 누르고 이름을 고른 뒤, 휴대폰 번호 끝 4자리(${pw})를 입력하면 돼요.`;
@@ -1355,6 +1347,7 @@ $("#pGo").onclick = async () => {
   if (nw.length < MIN_PW) return $("#pErr").textContent = `새 비밀번호는 ${MIN_PW}자리 이상이어야 해요.`;
   if (nw !== nw2) return $("#pErr").textContent = "새 비밀번호 확인이 서로 달라요.";
   if (nw === cur) return $("#pErr").textContent = "지금과 다른 비밀번호로 정해 주세요.";
+  if (state.me?.role === "admin" && nw === last4(state.contacts[state.me.uid] || "")) return $("#pErr").textContent = "휴대폰 번호 끝 4자리는 쓸 수 없어요.";
   try {
     const u = auth.currentUser;
     await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, fbPw(cur)));
@@ -1369,6 +1362,7 @@ $("#pGo").onclick = async () => {
 
 onAuthStateChanged(auth, user => {
   if (signingUp) return;
+  document.querySelectorAll("dialog[open]").forEach(d => { if (!["loginDlg","signDlg"].includes(d.id)) d.close(); });
   unsubMe?.(); unsubMe = null; clearRoleSubs(); subKey = "";
   state.me = null;
   if (!user){ renderAll(); return; }
@@ -1379,7 +1373,10 @@ onAuthStateChanged(auth, user => {
     state.me = { uid:user.uid, ...d };
     const key = `${state.me.role}|${!!state.me.mustChangePw}`;
     /* 서버 저장이 끝난 뒤에 권한이 필요한 데이터를 불러옴 */
-    if (key !== subKey && !s.metadata.hasPendingWrites){ subKey = key; attachRoleSubs(); }
+    if (key !== subKey && !s.metadata.hasPendingWrites){
+      subKey = key; attachRoleSubs();
+      if (state.me.role === "driver" && state.view !== "day") setView("day", today());
+    }
     renderAll();
     if (state.me.mustChangePw) openPwDialog(true);
   }, e => { signOut(auth); fail(e); });
@@ -1397,15 +1394,22 @@ function openEdit(date, slotId){
   eCtx = { date, dir, cur };
   const d = parseYmd(date);
   $("#eTitle").textContent = `${d.getMonth()+1}/${d.getDate()} ${WEEK[d.getDay()]} ${dir === "am" ? "출근" : "퇴근"} ${cur ? "신청 수정" : "신청"}`;
-  $("#eState").textContent = cur ? `지금 신청: ${SLOT[cur.slot].time} ${STOP_SHORT[cur.stop]} ${dir === "am" ? "탑승" : "하차"}` : "아직 신청하지 않았어요. 시간과 위치를 고르고 저장을 눌러 주세요.";
-  const pickSlot = cur ? cur.slot : slotId;
-  $("#eTime").innerHTML = SLOTS.filter(x => x.dir === dir).map(x =>
-    `<label><input type="radio" name="eTime" value="${x.id}" ${x.id === pickSlot ? "checked" : ""}><span>${x.time}</span></label>`).join("");
+  const curClosed = cur && isClosed(date, SLOT[cur.slot]);
+  const opts = SLOTS.filter(x => x.dir === dir);
+  const openOpts = opts.filter(x => !isClosed(date, x));
+  $("#eState").textContent = cur
+    ? `지금 신청: ${SLOT[cur.slot].time} ${STOP_SHORT[cur.stop]} ${dir === "am" ? "탑승" : "하차"}${curClosed ? " (마감됨, 다른 시간으로만 옮길 수 있어요)" : ""}`
+    : "아직 신청하지 않았어요. 시간과 위치를 고르고 저장을 눌러 주세요.";
+  const pickSlot = cur && !curClosed ? cur.slot : (openOpts.find(x => x.id === slotId) || openOpts[0])?.id;
+  $("#eTime").innerHTML = opts.map(x => { const cl = isClosed(date, x);
+    return `<label><input type="radio" name="eTime" value="${x.id}" ${x.id === pickSlot ? "checked" : ""} ${cl ? "disabled" : ""}><span>${x.time}${cl ? " (마감)" : ""}</span></label>`; }).join("");
+  eCtx.allClosed = !openOpts.length;
   $("#eStop").innerHTML = ["terminal","station"].map(k =>
     `<label><input type="radio" name="eStop" value="${k}" ${cur?.stop === k ? "checked" : ""}><span>${STOP_SHORT[k]} ${dir === "am" ? "탑승" : "하차"}</span></label>`).join("");
   renderERoute();
   $("#eStopLbl").firstChild.textContent = dir === "am" ? "탑승 위치" : "하차 위치";
-  $("#eDel").hidden = !cur; $("#eErr").textContent = "";
+  $("#eDel").hidden = !cur || curClosed; $("#eErr").textContent = eCtx.allClosed ? "이 날은 모든 시간이 마감됐어요." : "";
+  $("#eSave").disabled = eCtx.allClosed;
   $("#eDlg").showModal();
 }
 async function cancelMine(date, slotId){
@@ -1443,7 +1447,6 @@ $("#eSave").onclick = async () => {
     const days = state.rDays[date] ? { [date]: state.rDays[date] } : await loadDays(date, date);
     if (!slotCfgFrom(days[date], slotId).run){ $("#eErr").textContent = "이 시간은 미운행이에요. 다른 시간을 골라 주세요."; return; }
     await bookOne(date, slotId, stop);
-    if (cur && cur.slot !== slotId) await deleteDoc(dref("bookings", bookingId(date, cur.slot, state.me.uid)));
     $("#eDlg").close();
     toast(`${SLOT[slotId].time} ${STOP_SHORT[stop]}(으)로 ${cur ? "바꿨어요" : "신청했어요"}`);
   } catch(e){ fail(e); }
@@ -1452,11 +1455,14 @@ $("#eSave").onclick = async () => {
 
 async function bookOne(date, slotId, stop){
   const uid = state.me.uid;
-  await setDoc(dref("bookings",bookingId(date, slotId, uid)), { date, slot: slotId, uid, stop, updatedAt: serverTimestamp() });
-  /* 같은 방향의 다른 시간 신청은 정리 (예: 07:30 신청 시 09:30 취소) */
+  /* 같은 방향의 다른 시간 신청은 함께 정리 (예: 07:30 신청 시 09:30 취소). 저장과 삭제는 한 번에 처리 */
   const sib = SLOTS.find(x => x.dir === SLOT[slotId].dir && x.id !== slotId);
-  const had = [...state.myBookings, ...state.bookings].some(b => b.uid === uid && b.date === date && b.slot === sib.id);
-  if (had) await deleteDoc(dref("bookings",bookingId(date, sib.id, uid)));
+  const had = [...state.myBookings, ...state.bookings, ...state.rBookings]
+    .some(b => b.uid === uid && b.date === date && b.slot === sib.id);
+  const batch = writeBatch(db);
+  batch.set(dref("bookings", bookingId(date, slotId, uid)), { date, slot: slotId, uid, stop, updatedAt: serverTimestamp() });
+  if (had) batch.delete(dref("bookings", bookingId(date, sib.id, uid)));
+  await batch.commit();
 }
 $("#rApplyBtn").onclick = async () => {
   const dates = checkedDates("r");
@@ -1480,6 +1486,7 @@ $("#rApplyBtn").onclick = async () => {
     if (closed) parts.push(`마감된 ${closed}건은 제외했어요.`);
     if (bad) parts.push(`${bad}건은 실패했어요. 다시 시도해 주세요.`);
     $("#rResult").textContent = parts.join(" ");
+    if (state.view === "month") subscribeRange();
     renderDates("r");
   } catch(e){ fail(e); $("#rResult").textContent = ""; }
   finally { btn.disabled = false; }
@@ -1491,37 +1498,15 @@ $("#rCancelBtn").onclick = async () => {
   const open = targets.filter(b => !isClosed(b.date, SLOT[b.slot]));
   if (!open.length) return toast("취소할 신청이 없어요");
   if (!confirm(`선택한 날짜의 신청 ${open.length}건을 모두 취소할까요?`)) return;
-  const res = await Promise.allSettled(open.map(b => deleteDoc(dref("bookings",b.id))));
-  const ok = res.filter(r => r.status === "fulfilled").length;
-  const skipped = targets.length - open.length;
-  $("#rResult").textContent = `${ok}건 취소했어요.` + (skipped ? ` 마감된 ${skipped}건은 그대로 두었어요.` : "");
+  const btn = $("#rCancelBtn"); btn.disabled = true; $("#rResult").textContent = "취소하는 중이에요...";
+  try {
+    const res = await Promise.allSettled(open.map(b => deleteDoc(dref("bookings",b.id))));
+    const ok = res.filter(r => r.status === "fulfilled").length, bad = res.length - ok;
+    const skipped = targets.length - open.length;
+    $("#rResult").textContent = `${ok}건 취소했어요.` + (skipped ? ` 마감된 ${skipped}건은 그대로 두었어요.` : "") + (bad ? ` ${bad}건은 실패했어요. 다시 시도해 주세요.` : "");
+    if (state.view === "month") subscribeRange();
+  } finally { btn.disabled = false; }
 };
-
-/* ===== 탑승자: 내 신청 목록 ===== */
-let myDays = {}, myDaysKey = "";
-function renderMyList(){
-  if (!isRider()) return;
-  const t0 = today();
-  const list = state.myBookings.filter(b => b.date >= t0).sort((a,b) => (a.date+a.slot).localeCompare(b.date+b.slot));
-  const dates = [...new Set(list.map(b => b.date))];
-  /* 미운행 여부 확인용 날짜 설정 불러오기 (범위가 바뀔 때만) */
-  const key = dates.length ? `${dates[0]}~${dates[dates.length-1]}` : "";
-  if (CONFIGURED && key && key !== myDaysKey){
-    myDaysKey = key;
-    loadDays(dates[0], dates[dates.length-1]).then(m => { myDays = m; renderMyList(); }).catch(fail);
-  }
-  if (!list.length){ $("#myList").innerHTML = `<li class="empty">앞으로 신청한 셔틀이 없어요. 아래에서 신청해 주세요.</li>`; return; }
-  $("#myList").innerHTML = dates.map(date => {
-    const d = parseYmd(date), w = d.getDay();
-    const trips = list.filter(b => b.date === date).map(b => {
-      const s = SLOT[b.slot]; const run = slotCfgFrom(myDays[date], b.slot).run; const closed = isClosed(date, s);
-      const what = s.dir === "am" ? `${STOP_SHORT[b.stop]} 탑승` : `${STOP_SHORT[b.stop]} 하차`;
-      return `<div class="trip ${s.dir} ${run ? "" : "off"}"><b>${s.time}</b><span>${what}</span>${run ? "" : "<em>미운행</em>"}
-        ${closed ? `<small style="margin-left:auto;color:var(--muted);font-size:12px">마감</small>` : `<span style="margin-left:auto;display:flex;gap:4px"><button style="color:var(--ink)" data-act="cellEdit" data-date="${date}" data-slot="${b.slot}">수정</button><button data-act="cellCancel" data-date="${date}" data-slot="${b.slot}" aria-label="${date} ${s.time} 신청 취소">취소</button></span>`}</div>`;
-    }).join("");
-    return `<li class="${weCls(w)}"><span class="md">${d.getMonth()+1}/${d.getDate()}<small>${WEEK[w]}요일${date === t0 ? ", 오늘" : ""}</small></span><div class="mi">${trips}</div></li>`;
-  }).join("");
-}
 
 /* ===== 터미널/이천역 버튼: 다시 누르면 선택 해제 ===== */
 const pickStop = name => document.querySelector(`[name=${name}]:checked`)?.value || "keep";
@@ -1595,13 +1580,13 @@ async function applyRange(run){
     for (let i = 0; i < dates.length; i += 400){
       const batch = writeBatch(db);
       dates.slice(i, i+400).forEach(date => {
-        const patch = Object.fromEntries(slots.map(id => [id, run ? { run:true, note:"" } : { run:false, note }]));
+        const patch = Object.fromEntries(slots.map(id => [id, run ? { run:true, note:"", autoOff:false } : { run:false, note, autoOff:false }]));
         batch.set(dref("days",date), { slots: patch, updatedAt: serverTimestamp() }, { merge:true });
       });
       await batch.commit();
     }
     $("#aResult").textContent = `${dates.length}일을 ${run ? "운행으로 되돌렸어요" : "미운행으로 바꿨어요"}.`;
-    refreshRange("a");
+    refreshRange("a"); refreshRange("v");
   } catch(e){ fail(e); }
 }
 $("#aOffBtn").onclick = () => applyRange(false);
@@ -1621,6 +1606,7 @@ function renderLeaveDrivers(){
 /* 휴무 명단(offList)에 맞춰 그날 편성을 다시 계산. 자동으로 바꾼 칸에는 auto 표시를 남겨서 해제할 때만 되돌림 */
 function leaveSlots(existing, offList){
   const drivers = state.config.drivers;
+  offList = offList.filter(id => drivers.some(d => d.id === id));
   const out = {};
   const offNames = offList.map(id => drivers.find(x => x.id === id)?.name).filter(Boolean).join(", ");
   const others = drivers.filter(d => !offList.includes(d.id));
@@ -1694,17 +1680,7 @@ document.addEventListener("click", async e => {
     }
     if (act === "cellEdit") return openEdit(t.dataset.date, t.dataset.slot);
     if (act === "cellCancel") return cancelMine(t.dataset.date, t.dataset.slot);
-    if (act === "myCancel"){
-      const b = state.myBookings.find(x => x.id === t.dataset.id); if (!b) return;
-      if (isClosed(b.date, SLOT[b.slot])) return toast("이미 마감된 신청이에요");
-      t.disabled = true;
-      await deleteDoc(dref("bookings", b.id));
-      toast(`${b.date.slice(5).replace("-","/")} ${SLOT[b.slot].time} 신청을 취소했어요`);
-    }
-    if (act === "cancel"){
-      await deleteDoc(dref("bookings",bookingId(state.date, t.dataset.slot, state.me.uid)));
-      toast("신청을 취소했어요");
-    }
+    if (act === "cancel") return cancelMine(state.date, t.dataset.slot);
     if (act === "savePhone"){
       const v = normPhone(document.querySelector(`[data-phone="${t.dataset.uid}"]`).value);
       if (!v) return toast("연락처를 010-0000-0000 형식으로 입력해 주세요");
@@ -1715,10 +1691,17 @@ document.addEventListener("click", async e => {
     if (act === "reject") await removeUser(t.dataset.uid, true);
     if (act === "remove") await removeUser(t.dataset.uid, false);
     if (act === "rmAdmin") await removeAdmin(t.dataset.uid);
+    if (act === "pwReq"){
+      const u = state.users.find(x => x.uid === t.dataset.uid);
+      if (u && confirm(`${u.realName} 관리자에게 비밀번호 변경을 요청할까요? 다음 로그인 때 새 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.`)){
+        await updateDoc(dref("users", u.uid), { mustChangePw: true });
+        toast("비밀번호 변경을 요청했어요");
+      }
+    }
     if (act === "guest") openGuest(t.dataset.slot);
     if (act === "rmGuest"){
       const g = state.guestBookings.find(x => x.id === t.dataset.id);
-      const label = g ? `${acad(g.academy).abbr} ${g.name} (대리)` : "";
+      const label = g ? `${acad(g.academy).abbr} ${state.guestContacts[g.id]?.name || g.name || ""} (대리)` : "";
       if (g && confirm(`${label} 님의 ${SLOT[g.slot].time} 신청을 삭제할까요?`)){
         await deleteDoc(dref("guestBookings", g.id)); await deleteDoc(dref("guestContacts", g.id));
         await logCancel(g.date, g.slot, label, g.stop);
@@ -1755,12 +1738,17 @@ document.querySelectorAll("[data-quick]").forEach(b => b.onclick = () => {
 });
 
 $("#saveDay").onclick = async () => {
+  if (!state.dayReady) return toast("불러오는 중이에요. 잠시 후 다시 눌러 주세요");
   const slots = {};
   document.querySelectorAll("#dayForm .dayrow").forEach(row => {
+    const prev = state.day.slots?.[row.dataset.slot] || {};
+    const run = row.querySelector("[name=run]").checked;
+    const driverId = row.querySelector("[name=driver]").value;
     slots[row.dataset.slot] = {
-      run: row.querySelector("[name=run]").checked,
-      driverId: row.querySelector("[name=driver]").value,
-      note: row.querySelector("[name=note]").value.trim().slice(0,100)
+      run, driverId,
+      note: row.querySelector("[name=note]").value.trim().slice(0,100),
+      autoOff: !!prev.autoOff && run === (prev.run !== false),
+      autoDriver: !!prev.autoDriver && driverId === (prev.driverId || "")
     };
   });
   try {
@@ -1832,7 +1820,17 @@ $("#saveDriverPw").onclick = async () => {
 };
 
 /* ===== 관리자: 대리 신청, 강제 취소 ===== */
-const guestKey = (academy, name) => `${academy}-${name.replace(/[\/\s.#$\[\]]/g, "")}`;
+/* 예전 방식 키(이름이 문서 ID에 들어 있던 방식). 남아 있는 예전 신청을 정리할 때만 사용 */
+const legacyKey = (academy, name) => `${academy}-${name.replace(/[\/\s.#$\[\]]/g, "")}`;
+const newGid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/-/g, "").slice(0, 12);
+/* 같은 소속, 같은 이름의 기존 대리 신청을 찾아 같은 번호와 연락처를 이어서 씀 */
+async function findGuest(academy, name){
+  const snap = await getDocs(query(col("guestContacts"), where("name","==",name)));
+  const docs = snap.docs.filter(d => d.data().academy === academy);
+  const gid = docs.length ? docs[0].id.split("_g_")[1] : newGid();
+  const prevPhone = docs.map(d => d.data().phone).find(Boolean) || "";
+  return { gid, prevPhone, docs };
+}
 const guestId = (date, slot, key) => `${date}_${slot}_g_${key}`;
 const gMode = () => document.querySelector("[name=gMode]:checked").value;
 async function logCancel(date, slot, label, stop){
@@ -1894,23 +1892,27 @@ function readGuestForm(){
   if (!name){ $("#gErr").textContent = "이름을 입력해 주세요."; return null; }
   if (raw && !phone){ $("#gErr").textContent = "연락처는 010-0000-0000 형식으로 입력하거나 비워 두세요."; return null; }
   if (!dates.length){ $("#gErr").textContent = "날짜를 하나 이상 골라 주세요."; return null; }
-  return { member: false, academy, name, phone, dates, key: guestKey(academy, name), label: `${acad(academy).abbr} ${name}` };
+  return { member: false, academy, name, phone, dates, legacy: legacyKey(academy, name), label: `${acad(academy).abbr} ${name}` };
 }
 async function guestOne(date, slotId, stop, f){
   const sib = SLOTS.find(x => x.dir === SLOT[slotId].dir && x.id !== slotId);
   const by = { by: state.me.uid, byName: state.me.realName || "관리자" };
+  const batch = writeBatch(db);
   if (f.member){
-    /* 등록된 직원: 본인 신청으로 저장 */
-    await setDoc(dref("bookings", bookingId(date, slotId, f.uid)), { date, slot: slotId, uid: f.uid, stop, updatedAt: serverTimestamp(), ...by });
-    await deleteDoc(dref("bookings", bookingId(date, sib.id, f.uid)));
-    return;
+    /* 등록된 직원: 본인 신청으로 저장, 같은 방향 다른 시간은 함께 정리 */
+    batch.set(dref("bookings", bookingId(date, slotId, f.uid)), { date, slot: slotId, uid: f.uid, stop, updatedAt: serverTimestamp(), ...by });
+    batch.delete(dref("bookings", bookingId(date, sib.id, f.uid)));
+    return batch.commit();
   }
-  const id = guestId(date, slotId, f.key);
-  await setDoc(dref("guestBookings", id), { date, slot: slotId, name: f.name, academy: f.academy, stop, updatedAt: serverTimestamp(), ...by });
-  if (f.phone) await setDoc(dref("guestContacts", id), { phone: f.phone, date });
-  /* 같은 방향의 다른 시간 신청은 정리 */
-  const sibId = guestId(date, sib.id, f.key);
-  await deleteDoc(dref("guestBookings", sibId)); await deleteDoc(dref("guestContacts", sibId));
+  /* 계정 없는 직원: 공개 데이터에는 소속과 위치만, 이름과 연락처는 관리자, 기사님만 보는 곳에 */
+  const id = guestId(date, slotId, f.gid);
+  batch.set(dref("guestBookings", id), { date, slot: slotId, academy: f.academy, stop, updatedAt: serverTimestamp(), ...by });
+  const phone = f.phone || f.prevPhone;
+  batch.set(dref("guestContacts", id), { name: f.name, academy: f.academy, date, ...(phone ? { phone } : {}) });
+  for (const del of [guestId(date, sib.id, f.gid), guestId(date, slotId, f.legacy), guestId(date, sib.id, f.legacy)]){
+    batch.delete(dref("guestBookings", del)); batch.delete(dref("guestContacts", del));
+  }
+  return batch.commit();
 }
 $("#gGo").onclick = async () => {
   const f = readGuestForm(); if (!f) return;
@@ -1918,6 +1920,7 @@ $("#gGo").onclick = async () => {
   if (amStop === "keep" && pmStop === "keep"){ $("#gErr").textContent = "출근이나 퇴근 위치를 골라 주세요."; return; }
   const btn = $("#gGo"); btn.disabled = true; $("#gResult").textContent = "신청하는 중이에요...";
   try {
+    if (!f.member){ const g = await findGuest(f.academy, f.name); f.gid = g.gid; f.prevPhone = g.prevPhone; }
     const days = await loadDays(f.dates[0], f.dates[f.dates.length-1]);
     const plan = [[$("#gAmTime").value, amStop], [$("#gPmTime").value, pmStop]].filter(p => p[1] !== "keep");
     let off = 0; const tasks = [];
@@ -1931,6 +1934,7 @@ $("#gGo").onclick = async () => {
     if (off) parts.push(`미운행 ${off}건은 제외했어요.`);
     if (bad) parts.push(`${bad}건은 실패했어요. 다시 시도해 주세요.`);
     $("#gResult").textContent = parts.join(" ");
+    if (state.view === "month") subscribeRange();
   } catch(e){ fail(e); $("#gResult").textContent = ""; }
   finally { btn.disabled = false; }
 };
@@ -1943,8 +1947,12 @@ $("#gCancelBtn").onclick = async () => {
       const snap = await getDocs(query(col("bookings"), where("uid","==",f.uid)));
       targets = snap.docs.filter(d => dates.has(d.data().date));
     } else {
-      const snap = await getDocs(query(col("guestBookings"), where(documentId(), ">=", f.dates[0]), where(documentId(), "<=", f.dates[f.dates.length-1] + "\uf8ff")));
-      targets = snap.docs.filter(d => dates.has(d.data().date) && d.id.endsWith(`_g_${f.key}`));
+      const g = await findGuest(f.academy, f.name);
+      const ids = new Set(g.docs.filter(d => dates.has(d.data().date)).map(d => d.id));
+      const legacy = await getDocs(query(col("guestBookings"), where(documentId(), ">=", f.dates[0]), where(documentId(), "<=", f.dates[f.dates.length-1] + "\uf8ff")));
+      legacy.docs.filter(d => dates.has(d.data().date) && d.id.endsWith(`_g_${f.legacy}`)).forEach(d => ids.add(d.id));
+      const snaps = await Promise.all([...ids].map(id => getDoc(dref("guestBookings", id))));
+      targets = snaps.filter(d => d.exists()).map(d => ({ ref: d.ref, id: d.id, data: () => d.data() }));
     }
     if (!targets.length){ $("#gResult").textContent = "선택한 날짜에 이 사람의 신청이 없어요."; return; }
     if (!confirm(`${f.label} 님의 신청 ${targets.length}건을 취소할까요?`)) return;
@@ -1955,6 +1963,7 @@ $("#gCancelBtn").onclick = async () => {
       await logCancel(d.data().date, d.data().slot, logLabel, d.data().stop);
     }));
     $("#gResult").textContent = `${targets.length}건 취소했어요.`;
+    if (state.view === "month") subscribeRange();
   } catch(e){ fail(e); }
 };
 
@@ -1969,11 +1978,13 @@ $("#addAdmin").onclick = async () => {
     const cred = await createUserWithEmailAndPassword(auth2, email, fbPw(pw));
     await signOut(auth2);
     const uid = cred.user.uid;
-    await setDoc(dref("users",uid), { realName:name, role:"admin", status:"approved", email, createdAt: serverTimestamp() });
-    await setDoc(dref("contacts",uid), { phone });
-    await setDoc(dref("adminDirectory",uid), { name, email });
+    const ab = writeBatch(db);
+    ab.set(dref("users",uid), { realName:name, role:"admin", status:"approved", mustChangePw:true, email, createdAt: serverTimestamp() });
+    ab.set(dref("contacts",uid), { phone });
+    ab.set(dref("adminDirectory",uid), { name, email });
+    await ab.commit();
     ["#mName","#mPhone"].forEach(s => $(s).value = "");
-    toast(`${name} 관리자를 만들었어요. 임시 비밀번호를 알려 주세요`);
+    toast(`${name} 관리자를 만들었어요. 처음 비밀번호는 휴대폰 끝 4자리(${pw})예요`);
   } catch(e){ fail(e); }
   finally { btn.disabled = false; }
 };
@@ -1994,7 +2005,16 @@ subscribePublic();
 renderAll();
 subscribeDate();
 subscribeRange();
-setInterval(() => { if (!document.querySelector(".mine button:focus")) renderBoard(); }, 60000);
+let lastToday = today();
+setInterval(() => {
+  const t = today();
+  if (t !== lastToday){
+    const prev = lastToday; lastToday = t;
+    if (state.date === prev && state.view !== "month") return setDate(t);
+    renderDate();
+  }
+  if (!document.querySelector(".mine button:focus")) renderBoard();
+}, 60000);
 </script>
 </body>
 </html>
