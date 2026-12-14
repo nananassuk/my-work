@@ -220,6 +220,7 @@ dialog.wide{width:min(94vw,720px)}
 
 .section{margin-top:44px}
 .section > h2{font-size:20px;margin:0 0 14px}
+#admin.sched-only .panel:not(.sched){display:none}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
 .panel h3{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
 .panel h3 .num{font-size:13px;font-weight:700;background:var(--danger);color:#fff;border-radius:99px;padding:0 8px}
@@ -437,7 +438,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
   <!-- 관리자 -->
   <section class="section" id="admin" hidden>
-    <h2>관리</h2>
+    <h2 id="adminTitle">관리</h2>
 
     <div class="panel">
       <h3>대리 신청</h3>
@@ -452,14 +453,15 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
     </div>
 
     <div class="panel" id="superPanel" hidden>
-      <h3>관리자 계정</h3>
-      <p class="desc">최고 관리자만 볼 수 있어요. 성명과 연락처로 만들면 관리자 로그인 목록에 이름이 올라가요. 처음 비밀번호는 <b>휴대폰 번호 끝 4자리</b>이고, 처음 로그인하면 <b>반드시 새 비밀번호로 바꿔야</b> 관리 화면을 쓸 수 있어요. 이미 만든 관리자는 "변경 요청"을 누르면 다음 로그인 때 바꾸게 돼요.</p>
+      <h3>관리자, 스케줄 담당 계정</h3>
+      <p class="desc">최고 관리자만 볼 수 있어요. 성명과 연락처로 만들면 관리자 로그인 목록에 이름이 올라가요. 처음 비밀번호는 <b>휴대폰 번호 끝 4자리</b>이고, 처음 로그인하면 <b>반드시 새 비밀번호로 바꿔야</b> 관리 화면을 쓸 수 있어요. 이미 만든 관리자는 "변경 요청"을 누르면 다음 로그인 때 바꾸게 돼요.<br><b>스케줄 담당</b>은 기사님용 계정이에요. 운행 설정, 기사님 휴무, 스케줄 확정만 할 수 있고 당일 명단과 연락처를 볼 수 있어요.</p>
       <div class="grid-form">
         <label>성명<input id="mName" maxlength="20" autocomplete="off"></label>
         <label>연락처<input id="mPhone" inputmode="tel" placeholder="010-0000-0000"></label>
+        <label>권한<select id="mRole"><option value="admin">관리자</option><option value="scheduler">스케줄 담당 (기사님)</option></select></label>
       </div>
-      <div class="row-actions"><button class="primary" id="addAdmin">관리자 만들기</button></div>
-      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>성명</th><th>연락처</th><th>상태</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
+      <div class="row-actions"><button class="primary" id="addAdmin">계정 만들기</button></div>
+      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>성명</th><th>권한</th><th>연락처</th><th>상태</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
     </div>
 
     <div class="panel">
@@ -468,7 +470,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <div class="table-wrap"><table><thead><tr><th>소속</th><th>이름</th><th>연락처</th><th>가입 신청일</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
     </div>
 
-    <div class="panel">
+    <div class="panel sched">
       <h3 id="adminDayTitle">운행 설정</h3>
       <p class="desc">위에서 고른 날짜에만 적용돼요. 바꾼 뒤 저장을 눌러야 반영돼요.</p>
       <div class="quick">
@@ -482,14 +484,14 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <div class="row-actions"><button class="primary" id="saveDay">이 날짜 저장</button></div>
     </div>
 
-    <div class="panel">
+    <div class="panel sched">
       <h3>기사님 스케줄 확정</h3>
       <p class="desc">스케줄(미운행, 기사님 휴무)을 다 등록한 달을 체크하고 저장하세요. 체크한 달만 탑승자가 신청할 수 있고, 나머지 달은 "스케줄 미확정"으로 보여요. 관리자의 대리 신청은 확정과 관계없이 할 수 있어요.</p>
       <div class="slot-checks" id="openMonths"></div>
       <div class="row-actions"><button class="primary" id="saveOpenMonths">확정 월 저장</button></div>
     </div>
 
-    <div class="panel">
+    <div class="panel sched">
       <h3>여러 날짜 운행 설정</h3>
       <p class="desc">기간을 고르고 날짜만 체크한 뒤 "미운행 적용"을 누르면 그날 하루 전체가 미운행이 돼요. 주말은 "주말만 선택"을 누르면 한 번에 골라져요. 일부 편만 바꾸려면 아래 "하루 전체" 체크를 풀고 편을 고르세요. 이미 들어온 신청은 지우지 않고 미운행 안내로 표시돼요.</p>
       <div class="range">
@@ -517,7 +519,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <p class="result" id="aResult" role="status"></p>
     </div>
 
-    <div class="panel">
+    <div class="panel sched">
       <h3>기사님 휴무</h3>
       <p class="desc">휴무만 등록하면 그날 19:00 퇴근은 자동으로 미운행이 되고, 07:30, 09:30 출근과 17:00 퇴근은 다른 기사님이 자동으로 맡아요. 두 분 모두 휴무면 그날 전체가 미운행이에요. 등록한 뒤에도 위 "운행 설정"에서 그날만 직접 바꿀 수 있어요.</p>
       <div class="range">
@@ -790,6 +792,9 @@ const bookingId = (date, slot, uid) => `${date}_${slot}_${uid}`;
 const isRider = () => state.me?.role === "rider";
 const isAdmin = () => state.me?.role === "admin" && !state.me.mustChangePw;
 const isSuper = () => isAdmin() && state.me.super === true;
+const isSched = () => state.me?.role === "scheduler" && !state.me.mustChangePw;
+const canSched = () => isAdmin() || isSched();
+const SEES_PHONE = ["admin", "driver", "scheduler"];
 const acad = k => state.config.academies[k] || { name:"", abbr:"" };
 const badge = k => `<span class="ab b-${esc(k)}">${esc(acad(k).abbr)}</span>`;
 const personHtml = uid => { const d = state.directory[uid]; return d ? `${badge(d.academy)}${esc(d.name)}` : ""; };
@@ -837,10 +842,10 @@ function renderWho(){
     $("#who").innerHTML = "";
     return;
   }
-  const name = me.role === "rider" ? (personHtml(me.uid) || esc(me.displayName || "")) : esc(me.role === "driver" ? "기사님" : (me.realName || "관리자"));
-  const roleLabel = me.role === "admin" && me.super ? "최고 관리자" : ({ admin:"관리자", driver:"기사님", rider:"탑승자" }[me.role] || "");
+  const name = me.role === "rider" ? (personHtml(me.uid) || esc(me.displayName || "")) : esc(me.role === "driver" ? "기사님" : (me.realName || (me.role === "scheduler" ? "기사님" : "관리자")));
+  const roleLabel = me.role === "admin" && me.super ? "최고 관리자" : ({ admin:"관리자", driver:"기사님", rider:"탑승자", scheduler:"스케줄 담당" }[me.role] || "");
   $("#who").innerHTML = `<span class="name">${name}</span>${me.role !== "driver" ? `<span class="role">${roleLabel}</span>` : ""}
-    ${me.role === "admin" ? '<button id="pwBtn">비밀번호 변경</button>' : ""}<button id="logoutBtn">로그아웃</button>`;
+    ${me.role === "admin" || me.role === "scheduler" ? '<button id="pwBtn">비밀번호 변경</button>' : ""}<button id="logoutBtn">로그아웃</button>`;
 }
 function rangeOf(){
   if (state.view === "2w") return [state.date, addDays(state.date, 13)];
@@ -963,7 +968,7 @@ const personIdx = {};
 function slotCard(s){
   const c = slotCfg(s.id);
   const me = state.me;
-  const showPhone = me && !me.mustChangePw && (me.role === "admin" || me.role === "driver");
+  const showPhone = me && !me.mustChangePw && SEES_PHONE.includes(me.role);
   const list = [
     ...state.bookings.filter(b => b.slot === s.id && state.directory[b.uid])
       .map(b => ({ ...b, label: personLabel(b.uid), html: personHtml(b.uid), ak: state.directory[b.uid].academy, phone: showPhone ? state.contacts[b.uid] : "" })),
@@ -1100,7 +1105,7 @@ function driverOptions(selected, firstLabel){
     `<option value="${esc(d.id)}" ${d.id===selected?"selected":""}>${esc(d.name)} (${esc(acad(d.base).name)})</option>`).join("");
 }
 function renderAdminDay(force){
-  if (!isAdmin()) return;
+  if (!canSched()) return;
   $("#saveDay").disabled = !state.dayReady;
   $("#saveDay").textContent = state.dayReady ? "이 날짜 저장" : "불러오는 중이에요...";
   $("#adminDayTitle").textContent = `${fmtDate(state.date)} 운행 설정`;
@@ -1176,8 +1181,11 @@ function renderAll(){
   $("#riderBulk").hidden = !isRider();
   $("#riderNote").hidden = !isRider();
   if (isRider()){ renderDates("r"); }
-  $("#admin").hidden = !isAdmin();
+  $("#admin").hidden = !canSched();
+  $("#admin").classList.toggle("sched-only", isSched());
+  $("#adminTitle").textContent = isSched() ? "스케줄 관리" : "관리";
   $("#superPanel").hidden = !isSuper();
+  if (isSched()){ renderOpenMonths(); renderLeaveDrivers(); renderDates("v"); renderAdminDay(); renderDates("a"); }
   if (isAdmin()){ renderOpenMonths(); renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("a"); }
 }
 function renderLogs(){
@@ -1191,9 +1199,9 @@ function renderLogs(){
 }
 function renderAdmins(){
   if (!isSuper()) return;
-  const admins = state.users.filter(u => u.role === "admin").sort((a,b) => (b.super?1:0) - (a.super?1:0) || (a.realName||"").localeCompare(b.realName||"","ko"));
+  const admins = state.users.filter(u => u.role === "admin" || u.role === "scheduler").sort((a,b) => (b.super?1:0) - (a.super?1:0) || (a.realName||"").localeCompare(b.realName||"","ko"));
   $("#adminRows").innerHTML = admins.map(u => `<tr>
-    <td>${esc(u.realName || "관리자")}</td><td>${esc(state.contacts[u.uid]||"")}</td>
+    <td>${esc(u.realName || "관리자")}</td><td>${u.super ? "최고 관리자" : u.role === "scheduler" ? "스케줄 담당" : "관리자"}</td><td>${esc(state.contacts[u.uid]||"")}</td>
     <td>${u.super ? '<span class="status-on">최고 관리자</span>' : u.mustChangePw ? '<span style="color:var(--am);font-weight:500">비밀번호 변경 전</span>' : '<span class="status-on">사용 중</span>'}</td>
     <td>${u.super ? "" : `${u.mustChangePw ? "" : `<button data-act="pwReq" data-uid="${u.uid}">변경 요청</button> `}<button class="danger" data-act="rmAdmin" data-uid="${u.uid}">삭제</button>`}</td></tr>`).join("");
 }
@@ -1227,6 +1235,7 @@ function subscribePublic(){
   onSnapshot(dref("config","site"), s => {
     state.config = mergeConfig(s.exists() ? s.data() : {});
     renderWho(); renderBoard(); renderDeadlineNote(); renderSchedNote(); renderDates("r"); renderOpenMonths();
+    if (isSched()){ renderLeaveDrivers(); renderAdminDay(); }
     if (isAdmin()){ renderLeaveDrivers(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
     if ($("#loginDlg").open && !$("#lStep1").hidden) renderPick();
   }, fail);
@@ -1258,7 +1267,7 @@ function subscribeDate(){
 function subscribeGuestContacts(){
   unsubGC?.(); unsubGC = null; state.guestContacts = {};
   const me = state.me;
-  if (!CONFIGURED || !me || me.mustChangePw || !(me.role === "admin" || me.role === "driver")) return;
+  if (!CONFIGURED || !me || me.mustChangePw || !SEES_PHONE.includes(me.role)) return;
   unsubGC = onSnapshot(query(col("guestContacts"), where("date","==",state.date)), s => {
     state.guestContacts = {}; s.forEach(d => state.guestContacts[d.id] = { name: d.data().name || "", phone: d.data().phone || "" }); renderBoard();
   }, fail);
@@ -1281,7 +1290,7 @@ function attachRoleSubs(){
   unsubDriverPhones = onSnapshot(dref("private","drivers"), s => {
     state.driverPhones = s.exists() ? (s.data().phones || {}) : {}; renderDriverBar(); renderDrivers();
   }, e => console.error(e));
-  if (me.role === "admin" || me.role === "driver"){
+  if (SEES_PHONE.includes(me.role)){
     let tries = 0;
     const subContacts = () => {
       contactsRetry = null;
@@ -1310,6 +1319,7 @@ function attachRoleSubs(){
       setDoc(dref("adminDirectory", me.uid), { name: me.realName || "관리자", email: auth.currentUser?.email || "" }, { merge:true }).catch(fail);
     }
   }
+  if (me.role === "scheduler"){ refreshRange("a"); refreshRange("v"); }
   if (me.role === "rider"){
     unsubMine = onSnapshot(query(col("bookings"), where("uid","==",me.uid)), s => {
       state.myBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderDates("r"); renderBoard();
@@ -1381,7 +1391,7 @@ let loginMode = null, loginAcad = null, loginUid = null;
 function renderPick(){
   $("#landPick").innerHTML = $("#lPick").innerHTML = ACAD_KEYS.map(k => `<button data-pick="${k}"><span>${badge(k)}${esc(acad(k).name)}</span><small>직원, 조교</small></button>`).join("")
     + `<button data-pick="driver">기사님<small>비밀번호만 입력</small></button>`
-    + `<button data-pick="admin">관리자<small>이름 선택</small></button>`;
+    + `<button data-pick="admin">관리자<small>이름 선택 (스케줄 담당 기사님 포함)</small></button>`;
 }
 function openLogin(){
   $("#lStep1").hidden = false; $("#lStep2").hidden = true;
@@ -1393,7 +1403,7 @@ function renderNames(){
   const src = loginMode === "admin" ? Object.entries(state.adminDir) : Object.entries(state.directory).filter(([,d]) => d.academy === loginAcad);
   const list = src.filter(([,d]) => !q || (d.name||"").includes(q))
     .sort((a,b) => a[1].name.localeCompare(b[1].name,"ko"));
-  $("#lNames").innerHTML = list.map(([uid,d]) => `<button data-name="${uid}" class="${uid===loginUid?"on":""}" aria-pressed="${uid===loginUid}">${esc(d.name)}</button>`).join("")
+  $("#lNames").innerHTML = list.map(([uid,d]) => `<button data-name="${uid}" class="${uid===loginUid?"on":""}" aria-pressed="${uid===loginUid}">${esc(d.name)}${d.role === "scheduler" ? " (기사님)" : ""}</button>`).join("")
     || `<p>${q ? "찾는 이름이 없어요." : loginMode === "admin" ? "등록된 관리자가 없어요." : "아직 승인된 사람이 없어요. 먼저 가입 신청을 해 주세요."}</p>`;
 }
 function goStep2(mode){
@@ -1510,7 +1520,7 @@ $("#pGo").onclick = async () => {
   if (nw.length < MIN_PW) return $("#pErr").textContent = `새 비밀번호는 ${MIN_PW}자리 이상이어야 해요.`;
   if (nw !== nw2) return $("#pErr").textContent = "새 비밀번호 확인이 서로 달라요.";
   if (nw === cur) return $("#pErr").textContent = "지금과 다른 비밀번호로 정해 주세요.";
-  if (state.me?.role === "admin" && nw === last4(state.contacts[state.me.uid] || "")) return $("#pErr").textContent = "휴대폰 번호 끝 4자리는 쓸 수 없어요.";
+  if ((state.me?.role === "admin" || state.me?.role === "scheduler") && nw === last4(state.contacts[state.me.uid] || "")) return $("#pErr").textContent = "휴대폰 번호 끝 4자리는 쓸 수 없어요.";
   try {
     const u = auth.currentUser;
     await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, fbPw(cur)));
@@ -1539,7 +1549,7 @@ onAuthStateChanged(auth, user => {
     /* 서버 저장이 끝난 뒤에 권한이 필요한 데이터를 불러옴 */
     if (key !== subKey && !s.metadata.hasPendingWrites){
       subKey = key; attachRoleSubs();
-      if (state.me.role === "driver" && state.view !== "day") setView("day", today());
+      if ((state.me.role === "driver" || state.me.role === "scheduler") && state.view !== "day") setView("day", today());
     }
     renderAll();
     if (state.me.mustChangePw) openPwDialog(true);
@@ -1768,7 +1778,7 @@ $("#aSlots").addEventListener("change", () => {
 
 /* ===== 관리자: 스케줄 확정 월 ===== */
 function renderOpenMonths(){
-  if (!isAdmin()) return;
+  if (!canSched()) return;
   const el = $("#openMonths"); if (el.dataset.dirty === "1") return;
   const t = parseYmd(today()); const months = [];
   for (let i = 0; i < 6; i++){ const d = new Date(t.getFullYear(), t.getMonth() + i, 1); months.push(ymd(d).slice(0, 7)); }
@@ -1894,7 +1904,7 @@ document.addEventListener("click", async e => {
     }
     if (act === "pwReq"){
       const u = state.users.find(x => x.uid === t.dataset.uid);
-      if (u && await ask(`${u.realName} 관리자에게 비밀번호 변경을 요청할까요? 다음 로그인 때 새 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.`)){
+      if (u && await ask(`${u.realName} 님에게 비밀번호 변경을 요청할까요? 다음 로그인 때 새 비밀번호로 바꿔야 관리 화면을 쓸 수 있어요.`)){
         await updateDoc(dref("users", u.uid), { mustChangePw: true });
         toast("비밀번호 변경을 요청했어요");
       }
@@ -2183,31 +2193,33 @@ $("#addAdmin").onclick = async () => {
   const name = $("#mName").value.trim().replace(/\s+/g, " "), phone = normPhone($("#mPhone").value), pw = last4($("#mPhone").value);
   if (!name) return toast("성명을 입력해 주세요");
   if (!phone) return toast("연락처를 010-0000-0000 형식으로 입력해 주세요");
+  const role = $("#mRole").value === "scheduler" ? "scheduler" : "admin";
+  const roleName = role === "scheduler" ? "스케줄 담당" : "관리자";
   const btn = $("#addAdmin"); btn.disabled = true;
   try {
-    const email = `admin.${Date.now().toString(36)}@${ID_DOMAIN}`;
+    const email = `${role === "scheduler" ? "sched" : "admin"}.${Date.now().toString(36)}@${ID_DOMAIN}`;
     const cred = await createUserWithEmailAndPassword(auth2, email, fbPw(pw));
     await signOut(auth2);
     const uid = cred.user.uid;
     const ab = writeBatch(db);
-    ab.set(dref("users",uid), { realName:name, role:"admin", status:"approved", mustChangePw:true, email, createdAt: serverTimestamp() });
+    ab.set(dref("users",uid), { realName:name, role, status:"approved", mustChangePw:true, email, createdAt: serverTimestamp() });
     ab.set(dref("contacts",uid), { phone });
-    ab.set(dref("adminDirectory",uid), { name, email });
+    ab.set(dref("adminDirectory",uid), role === "scheduler" ? { name, email, role } : { name, email });
     await ab.commit();
     ["#mName","#mPhone"].forEach(s => $(s).value = "");
-    toast(`${name} 관리자를 만들었어요. 처음 비밀번호는 휴대폰 끝 4자리(${pw})예요`);
+    toast(`${name} ${roleName} 계정을 만들었어요. 처음 비밀번호는 휴대폰 끝 4자리(${pw})예요`);
   } catch(e){ fail(e); }
   finally { btn.disabled = false; }
 };
 async function removeAdmin(uid){
   const u = state.users.find(x => x.uid === uid); if (!u || u.super) return;
-  if (!await ask(`${u.realName} 관리자를 삭제할까요? 바로 로그인할 수 없게 돼요.`)) return;
+  if (!await ask(`${u.realName} ${u.role === "scheduler" ? "스케줄 담당" : "관리자"} 계정을 삭제할까요? 바로 로그인할 수 없게 돼요.`)) return;
   const batch = writeBatch(db);
   batch.delete(dref("adminDirectory",uid));
   batch.delete(dref("contacts",uid));
   batch.delete(dref("users",uid));
   await batch.commit();
-  toast(`${u.realName} 관리자를 삭제했어요`);
+  toast(`${u.realName} 계정을 삭제했어요`);
 }
 
 /* ===== 시작 ===== */
