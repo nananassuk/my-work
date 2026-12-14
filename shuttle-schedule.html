@@ -225,6 +225,7 @@ dialog.wide{width:min(94vw,720px)}
 .panel h3{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
 .panel h3 .num{font-size:13px;font-weight:700;background:var(--danger);color:#fff;border-radius:99px;padding:0 8px}
 p.desc{font-size:13px;color:var(--muted);margin:0 0 14px}
+.plan-row{display:grid;grid-template-columns:110px 80px minmax(140px,360px);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .dayrow{display:grid;grid-template-columns:110px 80px minmax(140px,1fr) minmax(140px,1.4fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .dayrow:first-child{border-top:0}
 .dr-time{font-weight:700;font-variant-numeric:tabular-nums}
@@ -297,6 +298,8 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   .tabs{display:flex;width:100%}
   .tabs button{flex:1}
   .dayrow{grid-template-columns:1fr 1fr}
+  .plan-row{grid-template-columns:1fr 1fr}
+  .plan-row select{grid-column:1 / -1}
   .time{font-size:26px}
   .slot{padding:14px 12px}
   .slot-head{gap:10px}
@@ -471,57 +474,26 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
     </div>
 
     <div class="panel sched">
-      <h3 id="adminDayTitle">운행 설정</h3>
-      <p class="desc">위에서 고른 날짜에만 적용돼요. 바꾼 뒤 저장을 눌러야 반영돼요.</p>
-      <div class="quick">
-        <button data-quick="pm1900">19시 퇴근 미운행</button>
-        <button data-quick="pmAll">퇴근 전체 미운행</button>
-        <button data-quick="amAll">출근 전체 미운행</button>
-        <button data-quick="allOff">하루 전체 미운행</button>
-        <button data-quick="reset">모두 기본값으로</button>
-      </div>
-      <div id="dayForm" data-form></div>
-      <div class="row-actions"><button class="primary" id="saveDay">이 날짜 저장</button></div>
-    </div>
-
-    <div class="panel sched">
-      <h3>기사님 스케줄 확정</h3>
-      <p class="desc">스케줄(미운행, 기사님 휴무)을 다 등록한 달을 체크하고 저장하세요. 체크한 달만 탑승자가 신청할 수 있고, 나머지 달은 "스케줄 미확정"으로 보여요. 관리자의 대리 신청은 확정과 관계없이 할 수 있어요.</p>
-      <div class="slot-checks" id="openMonths"></div>
-      <div class="row-actions"><button class="primary" id="saveOpenMonths">확정 월 저장</button></div>
-    </div>
-
-    <div class="panel sched">
-      <h3>여러 날짜 운행 설정</h3>
-      <p class="desc">기간을 고르고 날짜만 체크한 뒤 "미운행 적용"을 누르면 그날 하루 전체가 미운행이 돼요. 주말은 "주말만 선택"을 누르면 한 번에 골라져요. 일부 편만 바꾸려면 아래 "하루 전체" 체크를 풀고 편을 고르세요. 이미 들어온 신청은 지우지 않고 미운행 안내로 표시돼요.</p>
+      <h3>① 스케줄 등록</h3>
+      <p class="desc">편별로 운행 여부와 담당 기사님을 정하고 날짜를 체크한 뒤 "등록하고 신청 열기"를 누르세요. 등록한 날짜는 <b>바로 확정</b>되어 탑승 신청을 받아요. 체크하지 않은 날짜는 바뀌지 않아요. 주말처럼 쉬는 날은 그 날짜만 골라 "운행"을 모두 풀고 한 번 더 등록하세요.</p>
+      <div class="quick"><button data-pq="on">모두 운행</button><button data-pq="off">모두 미운행</button><button data-pq="reset">기본 기사님으로</button></div>
+      <div id="pForm" data-form></div>
+      <div class="grid-form"><label>미운행 사유나 안내 (선택)<input id="pNote" maxlength="100" placeholder="예: 주말, 학원 일정"></label></div>
       <div class="range">
-        <label>시작일<input type="date" id="aStart"></label>
-        <label>종료일<input type="date" id="aEnd"></label>
+        <label>시작일<input type="date" id="pStart"></label>
+        <label>종료일<input type="date" id="pEnd"></label>
       </div>
       <div class="quick">
-        <button data-dq="a:weekendOnly">주말만 선택</button><button data-dq="a:all">전체 선택</button><button data-dq="a:none">전체 해제</button><button data-dq="a:weekend">주말 해제</button>
+        <button data-dq="p:weekday">평일만 선택</button><button data-dq="p:weekendOnly">주말만 선택</button><button data-dq="p:all">전체 선택</button><button data-dq="p:none">전체 해제</button>
       </div>
-      <div class="dates" id="aDates"></div>
-      <div class="slot-checks">
-        <label class="check" style="font-weight:700"><input type="checkbox" id="aAll" checked>하루 전체 (4편 모두)</label>
-      </div>
-      <div class="slot-checks" id="aSlots">
-        <label class="check"><input type="checkbox" value="0730" checked>07:30 출근</label>
-        <label class="check"><input type="checkbox" value="0930" checked>09:30 출근</label>
-        <label class="check"><input type="checkbox" value="1700" checked>17:00 퇴근</label>
-        <label class="check"><input type="checkbox" value="1900" checked>19:00 퇴근</label>
-      </div>
-      <div class="grid-form"><label>사유나 안내<input id="aNote" maxlength="100" placeholder="예: 기사님 휴무, 학원 일정"></label></div>
-      <div class="row-actions">
-        <button id="aRunBtn">운행으로 되돌리기</button>
-        <button class="primary" id="aOffBtn">미운행 적용</button>
-      </div>
-      <p class="result" id="aResult" role="status"></p>
+      <div class="dates" id="pDates"></div>
+      <div class="row-actions"><button class="primary" id="pSaveBtn">등록하고 신청 열기</button></div>
+      <p class="result" id="pResult" role="status"></p>
     </div>
 
     <div class="panel sched">
-      <h3>기사님 휴무</h3>
-      <p class="desc">휴무만 등록하면 그날 19:00 퇴근은 자동으로 미운행이 되고, 07:30, 09:30 출근과 17:00 퇴근은 다른 기사님이 자동으로 맡아요. 두 분 모두 휴무면 그날 전체가 미운행이에요. 등록한 뒤에도 위 "운행 설정"에서 그날만 직접 바꿀 수 있어요.</p>
+      <h3>② 기사님 휴무</h3>
+      <p class="desc">휴무만 등록하면 그날 19:00 퇴근은 자동으로 미운행이 되고, 07:30, 09:30 출근과 17:00 퇴근은 다른 기사님이 자동으로 맡아요. 두 분 모두 휴무면 그날 전체가 미운행이에요. 스케줄 등록 전후 어느 때 넣어도 자동으로 반영돼요. 그날만 따로 바꾸려면 아래 "③ 확정 후 일부 변경"을 쓰세요.</p>
       <div class="range">
         <label>기사님<select id="vDriver" aria-label="휴무 기사님"></select></label>
         <label>시작일<input type="date" id="vStart"></label>
@@ -536,6 +508,21 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
         <button class="primary" id="vOnBtn">휴무 등록</button>
       </div>
       <p class="result" id="vResult" role="status"></p>
+    </div>
+
+    <div class="panel sched">
+      <h3 id="adminDayTitle">③ 확정 후 일부 변경</h3>
+      <p class="desc">확정된 스케줄을 하루 단위로 바꿀 때 써요. 날짜를 고르고 바꾼 뒤 저장을 눌러야 반영돼요. 이미 들어온 신청은 지우지 않고 미운행 안내로 표시되니, 바뀐 내용은 단톡방에 꼭 알려 주세요.</p>
+      <div class="range"><label>날짜<input type="date" id="dDate"></label></div>
+      <div class="quick">
+        <button data-quick="pm1900">19시 퇴근 미운행</button>
+        <button data-quick="pmAll">퇴근 전체 미운행</button>
+        <button data-quick="amAll">출근 전체 미운행</button>
+        <button data-quick="allOff">하루 전체 미운행</button>
+        <button data-quick="reset">모두 기본값으로</button>
+      </div>
+      <div id="dayForm" data-form></div>
+      <div class="row-actions"><button class="primary" id="saveDay">이 날짜 저장</button></div>
     </div>
 
     <div class="panel">
@@ -773,7 +760,7 @@ const state = {
   date: today(), view: "2w", me: null, driverPhones: {}, config: structuredClone(DEFAULT_CONFIG),
   rDays: {}, rBookings: [], rGuests: [], monthLoading: false,
   day: {}, bookings: [], guestBookings: [], guestContacts: {}, logs: [], myBookings: [], directory: {}, adminDir: {}, contacts: {}, users: [],
-  rangeDays: { r:{}, a:{}, g:{}, v:{} }
+  rangeDays: { r:{}, p:{}, g:{}, v:{} }
 };
 let unsubDay, unsubBook, unsubGuest, unsubGC, unsubLogs, unsubMe, unsubContacts, unsubUsers, unsubMine, subKey = "", signingUp = false;
 
@@ -810,7 +797,10 @@ function mergeConfig(d = {}){
 }
 /* 기사님 스케줄이 확정된 달인지 (확정된 달만 탑승자가 신청 가능) */
 const monthOf = date => date.slice(0, 7);
-const isConfirmed = date => state.config.openMonths.includes(monthOf(date));
+/* 확정 여부: 날짜별 등록(published) 또는 예전 방식의 확정 월 */
+const pubCache = {};
+const notePub = (id, data) => { pubCache[id] = data?.published === true; };
+const isConfirmed = date => pubCache[date] === true || state.config.openMonths.includes(monthOf(date));
 const UNCONF_MSG = "아직 기사님 스케줄이 확정되지 않았어요. 확정된 뒤에 신청할 수 있어요.";
 const monthName = m => `${Number(m.slice(5))}월`;
 
@@ -832,7 +822,7 @@ const deadlineAt = (date, s) => new Date(`${date}T${s.time}:00`).getTime() - (Nu
 const isClosed = (date, s) => Date.now() >= deadlineAt(date, s);
 async function loadDays(start, end){
   const snap = await getDocs(query(col("days"), where(documentId(), ">=", start), where(documentId(), "<=", end)));
-  const map = {}; snap.forEach(d => map[d.id] = d.data()); return map;
+  const map = {}; snap.forEach(d => { map[d.id] = d.data(); notePub(d.id, map[d.id]); }); return map;
 }
 
 /* ===== 화면: 상단 ===== */
@@ -1061,7 +1051,12 @@ function renderDates(key){
 function dateInfo(key, date){
   const off = SLOTS.filter(s => state.rangeDays[key][date]?.slots?.[s.id]?.run === false).map(s => s.time);
   const offText = off.length ? (key === "r" || key === "g" ? `${off.join(", ")} 미운행` : `미운행 ${off.join(", ")}`) : "";
-  if (key === "v" || key === "a"){
+  if (key === "p"){
+    const dd = state.rangeDays.p[date];
+    const lv = leaveNames(dd);
+    return [dd?.published === true || state.config.openMonths.includes(monthOf(date)) ? "<b style=\"color:var(--ok,#0E6B57)\">확정</b>" : "미확정", lv ? `${esc(lv)} 휴무` : "", offText].filter(Boolean).join("<br>");
+  }
+  if (key === "v"){
     const lv = leaveNames(state.rangeDays[key][date]);
     return [lv ? `${esc(lv)} 휴무` : "", offText].filter(Boolean).join("<br>") || "모두 운행";
   }
@@ -1079,8 +1074,9 @@ async function refreshRange(key){
   }
   renderDates(key);
 }
-["r","a","g","v"].forEach(key => {
+["r","p","g","v"].forEach(key => {
   $(`#${key}Start`).value = today(); $(`#${key}End`).value = addDays(today(), 6);
+  if (key === "p"){ const t = parseYmd(today()); $("#pStart").value = ymd(new Date(t.getFullYear(), t.getMonth()+1, 1)); $("#pEnd").value = ymd(new Date(t.getFullYear(), t.getMonth()+2, 0)); }
   $(`#${key}Start`).onchange = () => { if ($(`#${key}End`).value < $(`#${key}Start`).value) $(`#${key}End`).value = $(`#${key}Start`).value; refreshRange(key); };
   $(`#${key}End`).onchange = () => refreshRange(key);
 });
@@ -1091,6 +1087,7 @@ document.querySelectorAll("[data-dq]").forEach(b => b.onclick = () => {
     if (mode === "all") i.checked = true;
     if (mode === "none") i.checked = false;
     if (mode === "weekend"){ const w = parseYmd(i.value).getDay(); if (w === 0 || w === 6) i.checked = false; }
+    if (mode === "weekday"){ const w = parseYmd(i.value).getDay(); i.checked = w !== 0 && w !== 6; }
     if (mode === "weekendOnly"){ const w = parseYmd(i.value).getDay(); i.checked = w === 0 || w === 6; }
   });
 });
@@ -1108,7 +1105,7 @@ function renderAdminDay(force){
   if (!canSched()) return;
   $("#saveDay").disabled = !state.dayReady;
   $("#saveDay").textContent = state.dayReady ? "이 날짜 저장" : "불러오는 중이에요...";
-  $("#adminDayTitle").textContent = `${fmtDate(state.date)} 운행 설정`;
+  $("#dDate").value = state.date;
   paint($("#dayForm"), SLOTS.map(s => {
     const d = state.day.slots?.[s.id] || {};
     const defId = state.config.defaults.slots?.[s.id]?.driverId;
@@ -1185,8 +1182,8 @@ function renderAll(){
   $("#admin").classList.toggle("sched-only", isSched());
   $("#adminTitle").textContent = isSched() ? "스케줄 관리" : "관리";
   $("#superPanel").hidden = !isSuper();
-  if (isSched()){ renderOpenMonths(); renderLeaveDrivers(); renderDates("v"); renderAdminDay(); renderDates("a"); }
-  if (isAdmin()){ renderOpenMonths(); renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("a"); }
+  if (isSched()){ renderPlanForm(); renderLeaveDrivers(); renderDates("v"); renderAdminDay(); renderDates("p"); }
+  if (isAdmin()){ renderPlanForm(); renderLeaveDrivers(); renderDates("v"); renderUsers(); renderAdmins(); renderLogs(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); renderDates("p"); }
 }
 function renderLogs(){
   if (!isAdmin()) return;
@@ -1208,11 +1205,9 @@ function renderAdmins(){
 
 /* ===== 기사님 연락처 (로그인한 사람만) ===== */
 function renderSchedNote(){
-  const now = monthOf(today());
-  const open = state.config.openMonths.filter(m => m >= now).sort();
-  $("#schedNote").innerHTML = `<b>신청 가능한 달: ${open.length ? open.map(monthName).join(", ") : "아직 없음"}</b><br>
+  $("#schedNote").innerHTML = `<b>기사님 스케줄이 확정된 날만 신청할 수 있어요.</b><br>
     · 다음 달 스케줄은 매월 10~20일 사이에 확정돼요.<br>
-    · 확정된 달만 신청할 수 있어요.<br>
+    · 아직 확정 전인 날은 "스케줄 미확정"으로 보여요.<br>
     · 운행이 바뀌면 1주일 전까지 이곳에 공지하고, 급한 변경은 단톡방으로 알려드려요.`;
 }
 function renderDeadlineNote(){
@@ -1234,7 +1229,7 @@ function subscribePublic(){
   if (!CONFIGURED) return;
   onSnapshot(dref("config","site"), s => {
     state.config = mergeConfig(s.exists() ? s.data() : {});
-    renderWho(); renderBoard(); renderDeadlineNote(); renderSchedNote(); renderDates("r"); renderOpenMonths();
+    renderWho(); renderBoard(); renderDeadlineNote(); renderSchedNote(); renderDates("r"); if (canSched()) renderPlanForm();
     if (isSched()){ renderLeaveDrivers(); renderAdminDay(); }
     if (isAdmin()){ renderLeaveDrivers(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
     if ($("#loginDlg").open && !$("#lStep1").hidden) renderPick();
@@ -1254,7 +1249,7 @@ let authReady = false, unsubDriverPhones = null;
 function subscribeDate(){
   unsubDay?.(); unsubBook?.(); unsubGuest?.(); unsubDay = unsubBook = unsubGuest = null;
   if (!CONFIGURED || !canView()) return;
-  unsubDay = onSnapshot(dref("days",state.date), s => { state.day = s.exists() ? s.data() : {}; state.dayReady = true; renderBoard(); renderAdminDay(); }, fail);
+  unsubDay = onSnapshot(dref("days",state.date), s => { state.day = s.exists() ? s.data() : {}; notePub(state.date, state.day); state.dayReady = true; renderBoard(); renderAdminDay(); }, fail);
   unsubBook = onSnapshot(query(col("bookings"), where("date","==",state.date)), s => {
     state.bookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderBoard();
   }, fail);
@@ -1313,13 +1308,13 @@ function attachRoleSubs(){
     unsubLogs = onSnapshot(query(col("logs"), orderBy("at","desc"), limit(30)), s => {
       state.logs = s.docs.map(d => d.data()); renderLogs();
     }, fail);
-    refreshRange("a"); refreshRange("v");
+    refreshRange("p"); refreshRange("v");
     /* 최고 관리자는 로그인 목록에 자동 등록 */
     if (me.super === true && !state.adminDir[me.uid]){
       setDoc(dref("adminDirectory", me.uid), { name: me.realName || "관리자", email: auth.currentUser?.email || "" }, { merge:true }).catch(fail);
     }
   }
-  if (me.role === "scheduler"){ refreshRange("a"); refreshRange("v"); }
+  if (me.role === "scheduler"){ refreshRange("p"); refreshRange("v"); }
   if (me.role === "rider"){
     unsubMine = onSnapshot(query(col("bookings"), where("uid","==",me.uid)), s => {
       state.myBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderDates("r"); renderBoard();
@@ -1342,7 +1337,7 @@ function subscribeRange(){
   const qGuest = query(col("guestBookings"), where("date", ">=", a), where("date", "<=", b));
   if (state.view === "2w"){
     /* 2주: 실시간 */
-    unsubRange.push(onSnapshot(qDays, s => { state.rDays = {}; s.forEach(d => state.rDays[d.id] = d.data()); renderBoard(); }, fail));
+    unsubRange.push(onSnapshot(qDays, s => { state.rDays = {}; s.forEach(d => { state.rDays[d.id] = d.data(); notePub(d.id, state.rDays[d.id]); }); renderBoard(); }, fail));
     unsubRange.push(onSnapshot(qBook, s => { state.rBookings = s.docs.map(d => d.data()); renderBoard(); }, fail));
     unsubRange.push(onSnapshot(qGuest, s => { state.rGuests = s.docs.map(d => d.data()); renderBoard(); }, fail));
     return;
@@ -1351,7 +1346,7 @@ function subscribeRange(){
   state.monthLoading = true; renderBoard();
   Promise.all([getDocs(qDays), getDocs(qBook), getDocs(qGuest)]).then(([ds, bs, gs]) => {
     if (token !== rangeToken) return;
-    state.rDays = {}; ds.forEach(d => state.rDays[d.id] = d.data());
+    state.rDays = {}; ds.forEach(d => { state.rDays[d.id] = d.data(); notePub(d.id, state.rDays[d.id]); });
     state.rBookings = bs.docs.map(d => d.data());
     state.rGuests = gs.docs.map(d => d.data());
   }).catch(fail).finally(() => { if (token === rangeToken){ state.monthLoading = false; renderBoard(); } });
@@ -1747,54 +1742,71 @@ async function removeUser(uid, isReject){
   toast(isReject ? "가입 신청을 거절했어요" : `${who} 님을 삭제했어요`);
 }
 
-/* ===== 관리자: 여러 날짜 운행 설정 ===== */
-async function applyRange(run){
-  const dates = checkedDates("a");
-  const slots = [...document.querySelectorAll("#aSlots input:checked")].map(i => i.value);
+/* ===== 스케줄 등록 (여러 날짜에 편성 적용 + 확정) ===== */
+function renderPlanForm(force){
+  if (!canSched()) return;
+  paint($("#pForm"), SLOTS.map(s => {
+    const defId = state.config.defaults.slots?.[s.id]?.driverId;
+    const defName = state.config.drivers.find(x => x.id === defId)?.name || "미배정";
+    return `<div class="plan-row" data-slot="${s.id}">
+      <span class="dr-time ${s.dir}">${s.time} ${s.dir==="am"?"출근":"퇴근"}</span>
+      <label class="check"><input type="checkbox" name="run" checked>운행</label>
+      <select name="driver" aria-label="${s.time} 담당 기사">${driverOptions("", `기본 (${defName})`)}</select>
+    </div>`;
+  }).join(""), force);
+}
+document.querySelectorAll("[data-pq]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#pForm .plan-row").forEach(row => {
+    if (b.dataset.pq === "on") row.querySelector("[name=run]").checked = true;
+    if (b.dataset.pq === "off") row.querySelector("[name=run]").checked = false;
+    if (b.dataset.pq === "reset") row.querySelector("[name=driver]").value = "";
+  });
+  $("#pForm").dataset.dirty = "1";
+});
+async function applyPlan(){
+  const dates = checkedDates("p");
   if (!dates.length) return toast("날짜를 하나 이상 골라 주세요");
-  if (!slots.length) return toast("편을 하나 이상 골라 주세요");
-  const note = $("#aNote").value.trim().slice(0,100);
-  const what = slots.length === SLOTS.length ? "하루 전체" : `${slots.map(id=>SLOT[id].time).join(", ")} 편`;
-  if (!run && !await ask(`${dates.length}일을 ${what} 미운행으로 바꿀까요?`)) return;
+  const note = $("#pNote").value.trim().slice(0,100);
+  const plan = {};
+  document.querySelectorAll("#pForm .plan-row").forEach(row => {
+    const run = row.querySelector("[name=run]").checked;
+    plan[row.dataset.slot] = { run, driverId: row.querySelector("[name=driver]").value, note: run ? "" : note };
+  });
+  const offSlots = SLOTS.filter(s => !plan[s.id].run).map(s => s.id);
+  const btn = $("#pSaveBtn"); btn.disabled = true; $("#pResult").textContent = "확인하는 중이에요...";
   try {
+    const first = dates[0], last = dates[dates.length-1];
+    const days = await loadDays(first, last);
+    /* 미운행으로 바뀌는 편에 이미 신청한 사람이 있는지 확인 */
+    let affected = 0;
+    if (offSlots.length){
+      const [bs, gs] = await Promise.all([
+        getDocs(query(col("bookings"), where("date", ">=", first), where("date", "<=", last))),
+        getDocs(query(col("guestBookings"), where("date", ">=", first), where("date", "<=", last)))]);
+      [...bs.docs, ...gs.docs].forEach(d => { const x = d.data(); if (dates.includes(x.date) && offSlots.includes(x.slot)) affected++; });
+    }
+    const f = parseYmd(first), l = parseYmd(last);
+    const what = offSlots.length === SLOTS.length ? "하루 전체 미운행" : offSlots.length ? `${offSlots.map(id => SLOT[id].time).join(", ")} 미운행` : "모두 운행";
+    $("#pResult").textContent = "";
+    if (!await ask(`${f.getMonth()+1}/${f.getDate()}~${l.getMonth()+1}/${l.getDate()} 중 ${dates.length}일을 "${what}"으로 확정하고 탑승 신청을 열까요?`
+      + (affected ? `\n\n미운행이 되는 편에 이미 신청이 ${affected}건 있어요. 확정 후 단톡방에 꼭 알려 주세요.` : ""))) return;
     for (let i = 0; i < dates.length; i += 400){
       const batch = writeBatch(db);
       dates.slice(i, i+400).forEach(date => {
-        const patch = Object.fromEntries(slots.map(id => [id, run ? { run:true, note:"", autoOff:false } : { run:false, note, autoOff:false }]));
-        batch.set(dref("days",date), { slots: patch, updatedAt: serverTimestamp() }, { merge:true });
+        const off = days[date]?.driverOff || [];
+        const base = Object.fromEntries(SLOTS.map(s => [s.id, { ...plan[s.id], autoOff:false, autoDriver:false }]));
+        const slots = off.length ? leaveSlots(base, off) : base;
+        batch.set(dref("days",date), { slots, driverOff: off, published: true, updatedAt: serverTimestamp() });
       });
       await batch.commit();
     }
-    $("#aResult").textContent = `${dates.length}일을 ${run ? "운행으로 되돌렸어요" : "미운행으로 바꿨어요"}.`;
-    refreshRange("a"); refreshRange("v");
-  } catch(e){ fail(e); }
+    dates.forEach(d => pubCache[d] = true);
+    $("#pResult").textContent = `${dates.length}일을 확정했어요. 지금부터 탑승 신청을 받을 수 있어요.`;
+    refreshRange("p"); refreshRange("v"); renderBoard();
+  } catch(e){ fail(e); $("#pResult").textContent = ""; }
+  finally { btn.disabled = false; }
 }
-$("#aOffBtn").onclick = () => applyRange(false);
-$("#aAll").onchange = e => document.querySelectorAll("#aSlots input").forEach(i => i.checked = e.target.checked);
-$("#aSlots").addEventListener("change", () => {
-  const all = [...document.querySelectorAll("#aSlots input")];
-  $("#aAll").checked = all.every(i => i.checked);
-});
-
-/* ===== 관리자: 스케줄 확정 월 ===== */
-function renderOpenMonths(){
-  if (!canSched()) return;
-  const el = $("#openMonths"); if (el.dataset.dirty === "1") return;
-  const t = parseYmd(today()); const months = [];
-  for (let i = 0; i < 6; i++){ const d = new Date(t.getFullYear(), t.getMonth() + i, 1); months.push(ymd(d).slice(0, 7)); }
-  el.innerHTML = months.map(m => `<label class="check"><input type="checkbox" value="${m}" ${state.config.openMonths.includes(m) ? "checked" : ""}>${m.slice(0,4)}년 ${monthName(m)}</label>`).join("");
-}
-$("#openMonths").addEventListener("change", () => $("#openMonths").dataset.dirty = "1");
-$("#saveOpenMonths").onclick = async () => {
-  const shown = [...document.querySelectorAll("#openMonths input")];
-  const keep = state.config.openMonths.filter(m => !shown.some(i => i.value === m));
-  const openMonths = [...new Set([...keep, ...shown.filter(i => i.checked).map(i => i.value)])].sort();
-  try {
-    await setDoc(dref("config","site"), { openMonths }, { merge:true });
-    $("#openMonths").dataset.dirty = "";
-    toast(`확정 월을 저장했어요: ${openMonths.filter(m => m >= monthOf(today())).map(monthName).join(", ") || "없음"}`);
-  } catch(e){ fail(e); }
-};
+$("#pSaveBtn").onclick = applyPlan;
 
 /* ===== 관리자: 기사님 휴무 (자동 운행 조정) ===== */
 function renderLeaveDrivers(){
@@ -1853,13 +1865,12 @@ async function applyLeave(on){
       await batch.commit();
     }
     $("#vResult").textContent = on ? `${drv.name} 기사님 휴무를 ${changed}일 등록했어요.` : changed ? `${drv.name} 기사님 휴무를 ${changed}일 해제했어요.` : "선택한 날짜에 등록된 휴무가 없어요.";
-    refreshRange("v"); refreshRange("a");
+    refreshRange("v"); refreshRange("p");
   } catch(e){ fail(e); $("#vResult").textContent = ""; }
   finally { btn.disabled = false; }
 }
 $("#vOnBtn").onclick = () => applyLeave(true);
 $("#vOffBtn").onclick = () => applyLeave(false);
-$("#aRunBtn").onclick = () => applyRange(true);
 
 /* ===== 버튼 처리 ===== */
 document.addEventListener("click", async e => {
@@ -1950,8 +1961,13 @@ document.querySelectorAll("[data-quick]").forEach(b => b.onclick = () => {
   toast("적용했어요. 저장을 눌러야 반영돼요");
 });
 
+$("#dDate").onchange = e => { if (e.target.value) setDate(e.target.value); };
 $("#saveDay").onclick = async () => {
   if (!state.dayReady) return toast("불러오는 중이에요. 잠시 후 다시 눌러 주세요");
+  const nowOff = [...document.querySelectorAll("#dayForm .dayrow")].filter(r => !r.querySelector("[name=run]").checked).map(r => r.dataset.slot);
+  const newlyOff = nowOff.filter(id => state.day.slots?.[id]?.run !== false);
+  const hit = [...state.bookings, ...state.guestBookings].filter(b => newlyOff.includes(b.slot)).length;
+  if (hit && !await ask(`미운행으로 바꾸는 편에 신청이 ${hit}건 있어요. 저장 후 단톡방에 꼭 알려 주세요. 저장할까요?`)) return;
   const slots = {};
   document.querySelectorAll("#dayForm .dayrow").forEach(row => {
     const prev = state.day.slots?.[row.dataset.slot] || {};
@@ -1965,8 +1981,8 @@ $("#saveDay").onclick = async () => {
     };
   });
   try {
-    await setDoc(dref("days",state.date), { slots, driverOff: state.day.driverOff || [], updatedAt: serverTimestamp() });
-    $("#dayForm").dataset.dirty = ""; toast(`${fmtDate(state.date)} 운행 설정을 저장했어요`); refreshRange("a");
+    await setDoc(dref("days",state.date), { slots, driverOff: state.day.driverOff || [], published: state.day.published === true, updatedAt: serverTimestamp() });
+    $("#dayForm").dataset.dirty = ""; toast(`${fmtDate(state.date)} 운행 설정을 저장했어요`); refreshRange("p");
   } catch(e){ fail(e); }
 };
 
