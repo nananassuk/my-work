@@ -1206,9 +1206,8 @@ function renderAdmins(){
 /* ===== 기사님 연락처 (로그인한 사람만) ===== */
 function renderSchedNote(){
   $("#schedNote").innerHTML = `<b>기사님 스케줄이 확정된 날만 신청할 수 있어요.</b><br>
-    · 다음 달 스케줄은 매월 10~20일 사이에 확정돼요.<br>
-    · 아직 확정 전인 날은 "스케줄 미확정"으로 보여요.<br>
-    · 운행이 바뀌면 1주일 전까지 이곳에 공지하고, 급한 변경은 단톡방으로 알려드려요.`;
+    · 스케줄은 운행일 최소 1달 전까지 확정돼요. 아직 확정 전인 날은 "스케줄 미확정"으로 보여요.<br>
+    · 바뀐 운행은 사이트에 바로 반영돼요. 이미 신청한 편이 바뀌면 단톡방으로 알려드려요.`;
 }
 function renderDeadlineNote(){
   const m = Number(state.config.deadlineMin) || 0;
