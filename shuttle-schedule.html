@@ -264,6 +264,15 @@ fieldset.am legend{color:var(--am)} fieldset.pm legend{color:var(--pm)}
 .seg input:focus-visible + span{outline:3px solid var(--am);outline-offset:2px}
 .slot-checks{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 12px}
 .result{font-size:14px;margin:10px 0 0;min-height:1.2em}
+.sub-title{margin:18px 0 6px;font-size:15px;padding-top:14px;border-top:1px solid var(--line)}
+.sub-title small{font-weight:400;color:var(--muted,#687089);font-size:12px}
+.leave-list .lv-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.leave-list .lv-row b{min-width:92px}
+.leave-list .lv-row span{flex:1}
+.leave-list .lv-row .unknown{color:#C8433A}
+.leave-list .lv-row button{padding:6px 12px;font-size:13px}
+.leave-list .lv-row .lv-del{color:#C8433A}
+.leave-list .empty{color:var(--muted,#687089);font-size:14px;margin:6px 0}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
@@ -444,6 +453,12 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
     <h2 id="adminTitle">관리</h2>
 
     <div class="panel">
+      <h3>가입 승인 대기<span class="num" id="pendingNum" hidden></span></h3>
+      <p class="desc">승인하면 로그인 명단에 이름이 올라가고 바로 신청할 수 있어요. 같은 소속에 같은 이름이 있으면 번호가 자동으로 붙어요.</p>
+      <div class="table-wrap"><table><thead><tr><th>소속</th><th>이름</th><th>연락처</th><th>가입 신청일</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+    </div>
+
+    <div class="panel">
       <h3>대리 신청</h3>
       <p class="desc">등록된 직원이나 계정이 없는 직원 대신 신청하거나 취소해요. 여러 날을 한 번에 넣을 수 있고, 운행 카드의 "대리 신청" 버튼으로도 할 수 있어요. 명단의 × 버튼을 누르면 그 신청을 바로 지울 수 있어요.</p>
       <div class="row-actions" style="justify-content:flex-start"><button class="primary" data-act="guest">대리 신청하기</button></div>
@@ -467,12 +482,6 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>성명</th><th>권한</th><th>연락처</th><th>상태</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
     </div>
 
-    <div class="panel">
-      <h3>가입 승인 대기<span class="num" id="pendingNum" hidden></span></h3>
-      <p class="desc">승인하면 로그인 명단에 이름이 올라가고 바로 신청할 수 있어요. 같은 소속에 같은 이름이 있으면 번호가 자동으로 붙어요.</p>
-      <div class="table-wrap"><table><thead><tr><th>소속</th><th>이름</th><th>연락처</th><th>가입 신청일</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
-    </div>
-
     <div class="panel sched">
       <h3>① 스케줄 등록</h3>
       <p class="desc">편별로 운행 여부와 담당 기사님을 정하고 날짜를 체크한 뒤 "등록하고 신청 열기"를 누르세요. 등록한 날짜는 <b>바로 확정</b>되어 탑승 신청을 받아요. 체크하지 않은 날짜는 바뀌지 않아요. 주말처럼 쉬는 날은 그 날짜만 골라 "운행"을 모두 풀고 한 번 더 등록하세요.</p>
@@ -493,7 +502,7 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
 
     <div class="panel sched">
       <h3>② 기사님 휴무</h3>
-      <p class="desc">휴무만 등록하면 그날 19:00 퇴근은 자동으로 미운행이 되고, 07:30, 09:30 출근과 17:00 퇴근은 다른 기사님이 자동으로 맡아요. 두 분 모두 휴무면 그날 전체가 미운행이에요. 스케줄 등록 전후 어느 때 넣어도 자동으로 반영돼요. 그날만 따로 바꾸려면 아래 "③ 확정 후 일부 변경"을 쓰세요.</p>
+      <p class="desc">휴무만 등록하면 그날 19:00 퇴근은 자동으로 미운행이 되고, 07:30, 09:30 출근과 17:00 퇴근은 다른 기사님이 자동으로 맡아요. 두 분 모두 휴무면 그날 전체가 미운행이에요. 스케줄 등록 전후 어느 때 넣어도 자동으로 반영돼요. 등록한 휴무는 아래 목록에서 바로 변경하거나 삭제할 수 있고, 삭제하면 운행이 원래대로 돌아와요.</p>
       <div class="range">
         <label>기사님<select id="vDriver" aria-label="휴무 기사님"></select></label>
         <label>시작일<input type="date" id="vStart"></label>
@@ -504,10 +513,11 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
       </div>
       <div class="dates" id="vDates"></div>
       <div class="row-actions">
-        <button id="vOffBtn">휴무 해제</button>
         <button class="primary" id="vOnBtn">휴무 등록</button>
       </div>
       <p class="result" id="vResult" role="status"></p>
+      <h4 class="sub-title">등록된 휴무 <small>(오늘 이후)</small></h4>
+      <div id="leaveList" class="leave-list"><p class="empty">불러오는 중이에요...</p></div>
     </div>
 
     <div class="panel sched">
@@ -631,6 +641,16 @@ dialog .done{font-size:15px;line-height:1.6;margin:0 0 12px}
   <p class="estate" id="nInfo"></p>
   <div id="nTel"></div>
   <div class="row-actions"><span id="nDel"></span><button id="nClose">닫기</button></div>
+</dialog>
+
+<!-- 휴무 변경 -->
+<dialog id="lvDlg">
+  <h3>휴무 변경</h3>
+  <div class="grid-form">
+    <label>날짜<input type="date" id="lvDate"></label>
+    <label>기사님<select id="lvDriver"></select></label>
+  </div>
+  <div class="row-actions"><button id="lvClose">닫기</button><button class="primary" id="lvSave">저장</button></div>
 </dialog>
 
 <!-- 확인 팝업 -->
@@ -887,7 +907,7 @@ function rangeCount(date, slotId){
 }
 function leaveNames(dayData){
   const ids = dayData?.driverOff || [];
-  return ids.map(id => state.config.drivers.find(x => x.id === id)?.name).filter(Boolean).join(", ");
+  return ids.map(id => state.config.drivers.find(x => x.id === id)?.name || "알 수 없는").join(", ");
 }
 function renderTwoWeeks(){
   const [a, b] = rangeOf(); const rows = []; const t0 = today();
@@ -1229,8 +1249,8 @@ function subscribePublic(){
   onSnapshot(dref("config","site"), s => {
     state.config = mergeConfig(s.exists() ? s.data() : {});
     renderWho(); renderBoard(); renderDeadlineNote(); renderSchedNote(); renderDates("r"); if (canSched()) renderPlanForm();
-    if (isSched()){ renderLeaveDrivers(); renderAdminDay(); }
-    if (isAdmin()){ renderLeaveDrivers(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
+    if (isSched()){ renderLeaveDrivers(); renderAdminDay(); renderLeaves(); }
+    if (isAdmin()){ renderLeaveDrivers(); renderLeaves(); renderUsers(); renderAdminDay(); renderAdminDefaults(); renderDrivers(); renderAcad(); renderDriverPwState(); }
     if ($("#loginDlg").open && !$("#lStep1").hidden) renderPick();
   }, fail);
   onSnapshot(col("directory"), s => {
@@ -1307,13 +1327,13 @@ function attachRoleSubs(){
     unsubLogs = onSnapshot(query(col("logs"), orderBy("at","desc"), limit(30)), s => {
       state.logs = s.docs.map(d => d.data()); renderLogs();
     }, fail);
-    refreshRange("p"); refreshRange("v");
+    refreshRange("p"); refreshRange("v"); loadLeaves();
     /* 최고 관리자는 로그인 목록에 자동 등록 */
     if (me.super === true && !state.adminDir[me.uid]){
       setDoc(dref("adminDirectory", me.uid), { name: me.realName || "관리자", email: auth.currentUser?.email || "" }, { merge:true }).catch(fail);
     }
   }
-  if (me.role === "scheduler"){ refreshRange("p"); refreshRange("v"); }
+  if (me.role === "scheduler"){ refreshRange("p"); refreshRange("v"); loadLeaves(); }
   if (me.role === "rider"){
     unsubMine = onSnapshot(query(col("bookings"), where("uid","==",me.uid)), s => {
       state.myBookings = s.docs.map(d => ({ id:d.id, ...d.data() })); renderDates("r"); renderBoard();
@@ -1785,9 +1805,14 @@ async function applyPlan(){
       [...bs.docs, ...gs.docs].forEach(d => { const x = d.data(); if (dates.includes(x.date) && offSlots.includes(x.slot)) affected++; });
     }
     const f = parseYmd(first), l = parseYmd(last);
+    const leaveDays = dates.filter(d => (days[d]?.driverOff || []).length).map(d => {
+      const t = parseYmd(d), nm = (days[d].driverOff).map(id => state.config.drivers.find(x => x.id === id)?.name || "알 수 없는 기사님").join(", ");
+      return `${t.getMonth()+1}/${t.getDate()} ${nm}`;
+    });
     const what = offSlots.length === SLOTS.length ? "하루 전체 미운행" : offSlots.length ? `${offSlots.map(id => SLOT[id].time).join(", ")} 미운행` : "모두 운행";
     $("#pResult").textContent = "";
     if (!await ask(`${f.getMonth()+1}/${f.getDate()}~${l.getMonth()+1}/${l.getDate()} 중 ${dates.length}일을 "${what}"으로 확정하고 탑승 신청을 열까요?`
+      + (leaveDays.length ? `\n\n※ 이 중 ${leaveDays.length}일(${leaveDays.join(", ")})은 기사님 휴무가 있어 19:00 미운행 등 휴무 조정이 함께 적용돼요. 휴무를 풀려면 "기사님 휴무" 목록에서 삭제하세요.` : "")
       + (affected ? `\n\n미운행이 되는 편에 이미 신청이 ${affected}건 있어요. 확정 후 단톡방에 꼭 알려 주세요.` : ""))) return;
     for (let i = 0; i < dates.length; i += 400){
       const batch = writeBatch(db);
@@ -1864,12 +1889,83 @@ async function applyLeave(on){
       await batch.commit();
     }
     $("#vResult").textContent = on ? `${drv.name} 기사님 휴무를 ${changed}일 등록했어요.` : changed ? `${drv.name} 기사님 휴무를 ${changed}일 해제했어요.` : "선택한 날짜에 등록된 휴무가 없어요.";
-    refreshRange("v"); refreshRange("p");
+    afterLeaveChange();
   } catch(e){ fail(e); $("#vResult").textContent = ""; }
   finally { btn.disabled = false; }
 }
 $("#vOnBtn").onclick = () => applyLeave(true);
-$("#vOffBtn").onclick = () => applyLeave(false);
+
+/* 등록된 휴무 목록 (오늘부터 6개월) */
+const LEAVE_DAYS_AHEAD = 180;
+let leaveRows = [];
+async function loadLeaves(){
+  if (!canSched()) return;
+  try {
+    const days = await loadDays(today(), addDays(today(), LEAVE_DAYS_AHEAD));
+    leaveRows = [];
+    Object.keys(days).sort().forEach(date => (days[date].driverOff || []).forEach(id => leaveRows.push({ date, id })));
+    renderLeaves();
+  } catch(e){ fail(e); }
+}
+function renderLeaves(){
+  const box = $("#leaveList"); if (!box) return;
+  if (!leaveRows.length){ box.innerHTML = '<p class="empty">등록된 휴무가 없어요.</p>'; return; }
+  box.innerHTML = leaveRows.map((r, i) => {
+    const d = parseYmd(r.date), drv = state.config.drivers.find(x => x.id === r.id);
+    const name = drv ? `${esc(drv.name)} 기사님` : '<span class="unknown">알 수 없는 기사님 (명단에서 빠짐)</span>';
+    return `<div class="lv-row"><b>${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]})</b><span>${name}</span>
+      ${drv ? `<button data-lv-edit="${i}">변경</button>` : ""}<button class="lv-del" data-lv-del="${i}">삭제</button></div>`;
+  }).join("");
+}
+/* 한 날짜의 휴무 명단을 바꾸고 운행을 다시 계산 */
+async function writeLeave(batch, date, change){
+  const snap = await getDoc(dref("days", date));
+  const cur = snap.exists() ? snap.data() : {};
+  const off = change([...(cur.driverOff || [])]);
+  batch.set(dref("days", date), { driverOff: off, slots: leaveSlots(cur.slots, off), updatedAt: serverTimestamp() }, { merge:true });
+}
+async function afterLeaveChange(){ await loadLeaves(); refreshRange("v"); refreshRange("p"); }
+document.addEventListener("click", async e => {
+  const del = e.target.closest("[data-lv-del]"), edit = e.target.closest("[data-lv-edit]");
+  if (!del && !edit) return;
+  const r = leaveRows[+(del || edit).dataset[del ? "lvDel" : "lvEdit"]]; if (!r) return;
+  const drv = state.config.drivers.find(x => x.id === r.id);
+  const d = parseYmd(r.date), label = `${d.getMonth()+1}/${d.getDate()} (${WEEK[d.getDay()]}) ${drv ? drv.name + " 기사님" : "알 수 없는 기사님"}`;
+  if (del){
+    if (!await ask(`${label} 휴무를 삭제할까요?\n그날 운행이 원래대로 돌아와요.`)) return;
+    try {
+      const batch = writeBatch(db);
+      await writeLeave(batch, r.date, off => off.filter(x => x !== r.id));
+      await batch.commit(); toast(`${label} 휴무를 삭제했어요`); afterLeaveChange();
+    } catch(err){ fail(err); }
+    return;
+  }
+  /* 변경: 날짜, 기사님 */
+  const dlg = $("#lvDlg");
+  $("#lvDate").value = r.date;
+  $("#lvDriver").innerHTML = state.config.drivers.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+  $("#lvDriver").value = r.id;
+  $("#lvClose").onclick = () => dlg.close();
+  $("#lvSave").onclick = async () => {
+    const nd = $("#lvDate").value, nid = $("#lvDriver").value;
+    if (!nd) return toast("날짜를 골라 주세요");
+    if (nd < today()) return toast("오늘 이후 날짜만 고를 수 있어요");
+    if (nd === r.date && nid === r.id) return dlg.close();
+    $("#lvSave").disabled = true;
+    try {
+      const batch = writeBatch(db);
+      if (nd === r.date){
+        await writeLeave(batch, r.date, off => [...new Set(off.filter(x => x !== r.id).concat(nid))]);
+      } else {
+        await writeLeave(batch, r.date, off => off.filter(x => x !== r.id));
+        await writeLeave(batch, nd, off => [...new Set(off.concat(nid))]);
+      }
+      await batch.commit(); dlg.close(); toast("휴무를 변경했어요"); afterLeaveChange();
+    } catch(err){ fail(err); }
+    finally { $("#lvSave").disabled = false; }
+  };
+  dlg.showModal();
+});
 
 /* ===== 버튼 처리 ===== */
 document.addEventListener("click", async e => {
